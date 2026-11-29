@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_MasterpiecePixelMaps_v13";
+        private const string AutoBuildKey = "FragmentRPG_FinalStory_v14";
 
         static Editor_RoomBuilder()
         {
@@ -254,99 +254,100 @@ namespace FragmentRPG.EditorTools
 
             CreateWorldLabel(shopRoot.transform, "『기억 수리점 대공방』 — 각 의뢰인과 대화하고 작업대 포털(Ep.1 / Ep.2 / Ep.3)을 조사해 기억 공간으로 입장하세요", new Vector3(1.2f, 4.9f, 0f), new Color(1f, 0.92f, 0.58f, 0.98f), 0.062f);
 
-            // [좌측 의뢰 구역] Ep.1 시계공 노인 & 회중시계 포털
+            // [좌측 의뢰 구역] Ep.1 첫 번째 손님: 노신부 (빛바래지 않는 멜로디)
             CreateShopClientNPC(
                 shopRoot.transform,
-                "NPC_Client_Clockmaker",
+                "NPC_Client_OldPriest",
                 new Vector3(-4.2f, 0.7f, 0f),
                 "NPC_SHOP_EP1",
-                "Ep.1 의뢰인: 시계공 노인",
-                new Color(1.0f, 0.80f, 0.38f, 1f),
+                "Ep.1 손님: 노신부",
+                new Color(1.0f, 0.84f, 0.42f, 1f),
                 charSprite,
                 new string[]
                 {
-                    "\"수리공 양반, 이 회중시계가 11시 55분에서 도통 움직이질 않네.\"",
-                    "\"그날 아침 9시에 내가 시계탑 문을 열고, 정오(12:00)에 시계탑 종을 정상적으로 울린 뒤에 딸을 배웅하러 갔는데 말이야...\"",
-                    "\"바로 옆 작업대의 [멈춘 회중시계]를 조사해 내 기억 공간(시계탑 대광장)을 수리해 주게!\""
+                    "\"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 포기하고 평생 목수로 살아왔네.\"",
+                    "\"최근 들어 내가 젊은 날 가장 아꼈던 악보의 멜로디가 전혀 기억나질 않아... 그 노래는 내 삶에서 완전히 사라져 버린 걸까?\"",
+                    "\"옆 작업대의 [낡은 악보]를 통해 내 목공방 기억 속으로 들어가 그 멜로디를 다시 찾아주게.\""
                 },
                 new string[]
                 {
-                    "\"오오! 11시 55분에 멈춰 있던 회중시계 바늘이 다시 힘차게 움직이고 있어!\"",
-                    "\"떠나는 딸의 기차를 붙잡고 싶어서 11시 55분에 내 손으로 태엽을 멈췄던 거였지... 고맙네, 수리공 양반!\""
+                    "\"아... 바로 이 멜로디야! 어린 시절 내가 처음 음악을 사랑하게 되었던 그 순간이 떠올랐네!\"",
+                    "\"비록 직업으로 삼진 못했지만, 이 노래가 평생 목수로 살아온 내 삶을 지탱해 준 원동력이었어. 따뜻한 위로를 주어서 고맙네.\""
                 }
             );
 
             CreatePortalObject(
                 shopRoot.transform,
-                "Portal_Stage1_ClockTown",
+                "Portal_Stage1_Melody",
                 new Vector3(-2.3f, 0.7f, 0f),
                 "PORTAL_STAGE_1",
-                "멈춘 회중시계 (Ep.1 시계탑 대광장 입장)",
+                "낡은 악보 (Ep.1 목공방 입장)",
                 FragmentUIManager.SpaceStage1,
                 new Color(1.0f, 0.88f, 0.35f, 1.0f),
                 portalSprite
             );
 
-            // [중앙 의뢰 구역] Ep.2 무명 화가 & 캔버스 포털
+            // [중앙 의뢰 구역] Ep.2 두 번째 손님: 중년 여성 (지우고 싶었던 후회)
             CreateShopClientNPC(
                 shopRoot.transform,
-                "NPC_Client_Painter",
+                "NPC_Client_Woman",
                 new Vector3(0.3f, 0.7f, 0f),
                 "NPC_SHOP_EP2",
-                "Ep.2 의뢰인: 무명 화가",
-                new Color(0.95f, 0.55f, 0.78f, 1f),
+                "Ep.2 손님: 중년 여성",
+                new Color(0.95f, 0.58f, 0.78f, 1f),
                 charSprite,
                 new string[]
                 {
-                    "\"제 마지막 자화상 캔버스가 하얗게 지워져 버렸어요.\"",
-                    "\"폭풍우 치던 밤 내내 화실 창문을 굳게 닫아두어서 빗물이 들어올 리 없었는데 왜 물감이 번졌을까요?\"",
-                    "\"옆 작업대의 [지워진 캔버스]를 통해 제 기억 공간(달빛 화실 정원)으로 들어가 진실을 찾아주세요!\""
+                    "\"과거 친구와 사소한 오해로 다툰 뒤, 끝내 화해하지 못한 채 친구가 사고로 세상을 떠났어요.\"",
+                    "\"친구는 끝까지 나를 원망하며 떠났을 거예요... 평생 죄책감에 시달리느니 이 기억을 아예 지워버리고 싶어요.\"",
+                    "\"옆 작업대의 [찢어진 편지]를 통해 비 내리는 골목과 그 카페의 기억 속으로 들어가 주세요.\""
                 },
                 new string[]
                 {
-                    "\"맞아요... 폭풍우 속 달빛을 담으려고 제가 직접 창문을 활짝 열어젖혔었죠!\"",
-                    "\"덕분에 지워졌던 자화상의 색채가 온전히 돌아왔어요. 정말 감사합니다!\""
+                    "\"친구가 카페에 남긴 진심 어린 용서의 편지... 나를 원망한 게 아니었군요.\"",
+                    "\"이제 아픔을 지우는 대신 슬픔을 안고 앞으로 나아가는 법을 배워볼게요. 마음의 짐을 덜어주셔서 정말 감사합니다.\""
                 }
             );
 
             CreatePortalObject(
                 shopRoot.transform,
-                "Portal_Stage2_Atelier",
+                "Portal_Stage2_Regret",
                 new Vector3(2.1f, 0.7f, 0f),
                 "PORTAL_STAGE_2",
-                "지워진 캔버스 (Ep.2 달빛 화실 입장)",
+                "찢어진 편지 (Ep.2 비 내리는 카페 입장)",
                 FragmentUIManager.SpaceStage2,
                 new Color(0.75f, 0.55f, 1.0f, 1.0f),
                 portalSprite
             );
 
-            // [우측 의뢰 구역] Ep.3 기억의 잔향 & 태엽 코어 포털
+            // [우측 의뢰 구역] Ep.3 기억 수리공의 방 (주인공 자신의 이야기)
             CreateShopClientNPC(
                 shopRoot.transform,
-                "NPC_Client_Echo",
+                "NPC_Client_InnerVoice",
                 new Vector3(4.6f, 0.7f, 0f),
                 "NPC_SHOP_EP3",
-                "Ep.3 인도자: 기억의 잔향",
+                "Ep.3 내면의 목소리",
                 new Color(0.55f, 0.95f, 1.0f, 1f),
                 charSprite,
                 new string[]
                 {
-                    "\"타인의 부서진 기억을 고치며 네가 찾아 헤맨 건, 결국 너 자신이 봉인해 두었던 기억이다.\"",
-                    "\"넌 스스로를 '이름도 과거도 없던 빈 껍데기'라고 믿고 있지만, 그건 네가 만든 거짓 기억이야.\"",
-                    "\"오른쪽 작업대의 [봉인된 태엽 코어]를 조사해 너 자신의 기억 성소로 들어가라.\""
+                    "\"앞선 두 손님의 기억을 고치는 동안, 네 기억 깊은 곳에서 정체 모를 균열과 오류가 발생하기 시작했다.\"",
+                    "\"사실 너는 과거 자신의 거대한 기억의 사고를 치유하기 위해 스스로를 가두고 이 수리점을 운영해 온 인물이야.\"",
+                    "\"오른쪽 작업대의 [균열의 열쇠]를 조사해 무의식의 공간(기억 수리공의 방)으로 들어가 네 진짜 과거를 마주해라.\""
                 },
                 new string[]
                 {
-                    "\"모든 기억 조각이 하나로 이어졌다. 이제 너는 기억 수리점의 진짜 주인으로 깨어났다!\""
+                    "\"가장 아프고도 소중했던 나의 진짜 과거를 이제야 온전히 복원해 냈어.\"",
+                    "\"상처를 회복한 지금, 비로소 진짜 기억 수리점의 주인이 되어 찾아올 다음 손님을 맞이할 준비가 되었어. (Thank you for playing Fragment RPG!)\""
                 }
             );
 
             CreatePortalObject(
                 shopRoot.transform,
-                "Portal_Stage3_Sanctuary",
+                "Portal_Stage3_Room",
                 new Vector3(6.4f, 0.7f, 0f),
                 "PORTAL_STAGE_3",
-                "봉인된 태엽 코어 (Ep.3 기억 성소 입장)",
+                "균열의 열쇠 (Ep.3 기억 수리공의 방 입장)",
                 FragmentUIManager.SpaceStage3,
                 new Color(0.45f, 1.0f, 0.85f, 1.0f),
                 portalSprite
@@ -660,11 +661,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step1",
                     new Vector3(-3.4f, 3.0f, 0f),
                     "EP1_MEM_1",
-                    "과거 기억 A [09:00 시계탑 개방]",
+                    "과거 기억 A [어린 시절의 설렘]",
                     "DLG_EP1_M1",
                     new string[]
                     {
-                        "[과거의 기억 A — 오전 09:00] 아침 햇살 속에서 시계공이 시계탑 문을 활짝 열고 하루의 태엽을 감기 시작했습니다."
+                        "[과거의 기억 A] 어린 시절, 처음 악기를 만지며 음악을 진심으로 사랑하게 되었던 설레는 순간입니다."
                     },
                     new Color(1.0f, 0.88f, 0.42f, 0.95f),
                     charSprite
@@ -675,11 +676,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step2",
                     new Vector3(5.8f, 3.0f, 0f),
                     "EP1_MEM_2",
-                    "과거 기억 B [11:30 딸의 편지]",
+                    "과거 기억 B [목공방의 결심]",
                     "DLG_EP1_M2",
                     new string[]
                     {
-                        "[과거의 기억 B — 오전 11:30] 시계공이 '정오 기차로 떠난다'는 딸의 편지를 뒤늦게 발견하고 다급해졌습니다!"
+                        "[과거의 기억 B] 가족의 반대로 음악가의 꿈을 접고, 낡은 목공방 작업대 앞에서 평생 목수로 살아가기로 결심한 날입니다."
                     },
                     new Color(0.65f, 0.95f, 1.0f, 0.95f),
                     charSprite
@@ -690,11 +691,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step3",
                     new Vector3(-0.8f, 2.5f, 0f),
                     "EP1_MEM_3",
-                    "과거 기억 C [11:55 멈춤핀 고정]",
+                    "과거 기억 C [빛바래지 않는 멜로디]",
                     "DLG_EP1_M3",
                     new string[]
                     {
-                        "[과거의 기억 C — 오전 11:55] 시계공은 딸이 탄 정오 기차가 떠나지 않기를 바라며 스스로 시계탑 태엽에 멈춤핀을 꽂아 시계를 멈췄습니다!"
+                        "[과거의 기억 C] 목수로 살아가는 평생 동안, 노신부는 힘들 때마다 마음속으로 자신의 멜로디를 흥얼거리며 삶을 버텨냈습니다!"
                     },
                     new Color(1.0f, 0.62f, 0.88f, 0.95f),
                     charSprite
@@ -707,11 +708,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step1",
                     new Vector3(-3.4f, 3.0f, 0f),
                     "EP2_MEM_1",
-                    "과거 기억 A [18:00 자화상 스케치]",
+                    "과거 기억 A [단골 카페의 추억]",
                     "DLG_EP2_M1",
                     new string[]
                     {
-                        "[과거의 기억 A — 오후 06:00] 해 질 녘 화실 이젤 앞에 앉아 마지막 자화상 스케치를 시작했습니다."
+                        "[과거의 기억 A] 비 오는 날이면 아기자기한 단골 카페 창가에 앉아 친구와 함께 웃으며 시간을 보내던 행복한 시절입니다."
                     },
                     new Color(1.0f, 0.82f, 0.45f, 0.95f),
                     charSprite
@@ -722,11 +723,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step2",
                     new Vector3(5.8f, 3.0f, 0f),
                     "EP2_MEM_2",
-                    "과거 기억 B [22:00 창문을 활짝 엶]",
+                    "과거 기억 B [빗속 골목길의 다툼]",
                     "DLG_EP2_M2",
                     new string[]
                     {
-                        "[과거의 기억 B — 밤 10:00] 폭풍우 속 달빛의 색채를 화폭에 담으려 화가 스스로 창문을 활짝 열어젖혔습니다! (창문을 닫아두었다는 진술과 모순!)"
+                        "[과거의 기억 B] 사소한 오해로 크게 말다툼을 하고, 비 내리는 골목길에서 서로 등을 돌린 채 헤어졌던 날입니다."
                     },
                     new Color(0.75f, 0.65f, 1.0f, 0.95f),
                     charSprite
@@ -737,11 +738,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step3",
                     new Vector3(-0.8f, 2.5f, 0f),
                     "EP2_MEM_3",
-                    "과거 기억 C [23:40 빗물에 번진 화폭]",
+                    "과거 기억 C [친구의 용서 편지]",
                     "DLG_EP2_M3",
                     new string[]
                     {
-                        "[과거의 기억 C — 밤 11:40] 열린 창문으로 들이친 빗물에 자화상 물감이 번지자 화가는 캔버스를 천으로 덮어두었습니다."
+                        "[과거의 기억 C] 화해하고 싶었던 친구가 단골 카페 테이블에 몰래 남겨둔 '진심 어린 용서의 편지'가 발견되었습니다!"
                     },
                     new Color(0.55f, 0.95f, 1.0f, 0.95f),
                     charSprite
@@ -754,11 +755,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step1",
                     new Vector3(-3.4f, 3.0f, 0f),
                     "EP3_MEM_1",
-                    "과거 기억 A [기억 수리점의 시작]",
+                    "과거 기억 A [거대한 기억의 사고]",
                     "DLG_EP3_M1",
                     new string[]
                     {
-                        "[과거의 기억 A — 첫 번째 기억] 상처 입은 사람들의 기억을 치유하기 위해 주인공이 처음 기억 수리점의 문을 열었습니다."
+                        "[과거의 기억 A] 과거 주인공이 겪었던 소중한 사람과의 이별과 거대한 기억의 사고가 일어난 결정적 순간입니다."
                     },
                     new Color(1.0f, 0.90f, 0.45f, 0.95f),
                     charSprite
@@ -769,11 +770,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step2",
                     new Vector3(5.8f, 3.0f, 0f),
                     "EP3_MEM_2",
-                    "과거 기억 B [기억 에너지의 공명]",
+                    "과거 기억 B [스스로를 가둔 수리점]",
                     "DLG_EP3_M2",
                     new string[]
                     {
-                        "[과거의 기억 B — 두 번째 기억] 시계공과 화가의 기억을 복원하며 모인 공명 빛이 봉인된 성소의 문을 열었습니다."
+                        "[과거의 기억 B] 아픈 기억을 피하기 위해 주인공은 스스로를 기억 수리점에 가두고 타인의 기억만 수리해 왔습니다."
                     },
                     new Color(0.55f, 0.95f, 1.0f, 0.95f),
                     charSprite
@@ -784,11 +785,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step3",
                     new Vector3(-0.8f, 2.5f, 0f),
                     "EP3_MEM_3",
-                    "과거 기억 C [수리공의 진짜 명패]",
+                    "과거 기억 C [진짜 주인의 각성]",
                     "DLG_EP3_M3",
                     new string[]
                     {
-                        "[과거의 기억 C — 세 번째 기억] 봉인된 서랍 속에는 주인공의 진짜 이름이 적힌 '수석 기억 수리공 명패'가 빛나고 있었습니다!"
+                        "[과거의 기억 C] 노신부와 중년 여성의 기억을 치유하며, 주인공은 마침내 자신의 가장 아프고 소중한 과거와 마주할 용기를 얻었습니다!"
                     },
                     new Color(1.0f, 0.65f, 0.92f, 0.95f),
                     charSprite
@@ -954,9 +955,9 @@ namespace FragmentRPG.EditorTools
             Text headerTitleText = CreateUIText(topBar.transform, "HeaderTitleText", "[거점: 기억 수리점 대공방]", defaultFont, 13, TextAnchor.MiddleLeft, Color.white, new Vector2(0f, 0f), new Vector2(0.53f, 1f), new Vector2(14f, 0f), Vector2.zero);
 
             CreateTopNavButton(topBar.transform, "Btn_Shop", "거점: 수리점", defaultFont, new Vector2(0.54f, 0.15f), new Vector2(0.625f, 0.85f), new Color(0.42f, 0.28f, 0.16f, 1f), uiMgr.EnterRepairShop);
-            CreateTopNavButton(topBar.transform, "Btn_Ep1", "1. 집 거실", defaultFont, new Vector2(0.63f, 0.15f), new Vector2(0.715f, 0.85f), new Color(0.56f, 0.36f, 0.20f, 1f), uiMgr.EnterStage1);
-            CreateTopNavButton(topBar.transform, "Btn_Ep2", "2. 지하철역", defaultFont, new Vector2(0.72f, 0.15f), new Vector2(0.805f, 0.85f), new Color(0.20f, 0.38f, 0.56f, 1f), uiMgr.EnterStage2);
-            CreateTopNavButton(topBar.transform, "Btn_Ep3", "3. 기억 공간", defaultFont, new Vector2(0.81f, 0.15f), new Vector2(0.895f, 0.85f), new Color(0.38f, 0.24f, 0.54f, 1f), uiMgr.EnterStage3);
+            CreateTopNavButton(topBar.transform, "Btn_Ep1", "Ep.1 멜로디", defaultFont, new Vector2(0.63f, 0.15f), new Vector2(0.715f, 0.85f), new Color(0.56f, 0.36f, 0.20f, 1f), uiMgr.EnterStage1);
+            CreateTopNavButton(topBar.transform, "Btn_Ep2", "Ep.2 후회", defaultFont, new Vector2(0.72f, 0.15f), new Vector2(0.805f, 0.85f), new Color(0.20f, 0.38f, 0.56f, 1f), uiMgr.EnterStage2);
+            CreateTopNavButton(topBar.transform, "Btn_Ep3", "Ep.3 수리공", defaultFont, new Vector2(0.81f, 0.15f), new Vector2(0.895f, 0.85f), new Color(0.38f, 0.24f, 0.54f, 1f), uiMgr.EnterStage3);
             CreateTopNavButton(topBar.transform, "Btn_Reset", "전체 리셋", defaultFont, new Vector2(0.905f, 0.15f), new Vector2(0.988f, 0.85f), new Color(0.55f, 0.24f, 0.24f, 1f), uiMgr.ResetPuzzleMap);
 
             // 좌측 인벤토리 및 에피소드 체크리스트 패널

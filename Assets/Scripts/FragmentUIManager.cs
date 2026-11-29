@@ -252,23 +252,23 @@ namespace FragmentRPG
                 dialogPanel.SetActive(true);
                 if (inShop)
                 {
-                    dialogSpeakerText.text = "[거점: 기억 수리점 대공방]";
-                    dialogBodyText.text = "넓어진 대공방에 3개의 기억 포털이 준비되어 있습니다!\n• 왼쪽: 1번맵 [집 거실]  |  중앙: 2번맵 [지하철역]  |  오른쪽: 3번맵 [기억 속의 공간 (거실+지하철역)]";
+                    dialogSpeakerText.text = "[거점: 기억 수리점 공방]";
+                    dialogBodyText.text = "기억 수리점에 손님들이 찾아왔습니다!\n• 왼쪽: Ep.1 노신부(빛바래지 않는 멜로디)  |  중앙: Ep.2 중년 여성(지우고 싶었던 후회)  |  오른쪽: Ep.3 기억 수리공의 방";
                 }
                 else if (inStg1)
                 {
-                    dialogSpeakerText.text = "[Stage 1 — 1번 맵: 집 거실]";
-                    dialogBodyText.text = "따뜻한 집 거실 곳곳을 탐색해 [기억조각 1, 2, 3]을 모아, 맵 전체에 랜덤으로 뚫린 [빈 배경 1, 2, 3]에 끼워 넣으세요!\n거실의 빈 배경이 모두 복원되면 과거의 기억이 나타납니다.";
+                    dialogSpeakerText.text = "[Ep.1 빛바래지 않는 멜로디 — 노신부의 낡은 목공방]";
+                    dialogBodyText.text = "악보가 나뒹구는 낡은 목공방에서 흩어진 [음표·도구 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg2)
                 {
-                    dialogSpeakerText.text = "[Stage 2 — 2번 맵: 지하철역]";
-                    dialogBodyText.text = "지하철역 승강장과 대합실을 탐색해 [기억조각 1, 2, 3]을 모아, 맵 전체에 랜덤으로 뚫린 [빈 배경 1, 2, 3]을 복원하세요!\n승강장 배경이 완성되면 과거의 기억이 나타납니다.";
+                    dialogSpeakerText.text = "[Ep.2 지우고 싶었던 후회 — 비 내리는 골목과 카페]";
+                    dialogBodyText.text = "비 내리는 골목과 추억의 카페에서 [찢어진 편지 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 친구의 진심 어린 용서가 담긴 과거의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg3)
                 {
-                    dialogSpeakerText.text = "[Stage 3 — 3번 맵: 기억 속의 공간 (집 거실 + 지하철역)]";
-                    dialogBodyText.text = "1번맵(집 거실)과 2번맵(지하철역)이 하나로 어우러진 기억 속 공간입니다!\n랜덤으로 비어 있는 배경 3곳을 기억조각 1, 2, 3으로 채워 마지막 진실을 확인하세요.";
+                    dialogSpeakerText.text = "[Ep.3 기억 수리공의 방 — 초현실적 무의식의 공간]";
+                    dialogBodyText.text = "모든 에피소드의 파편이 떠다니는 무의식의 공간입니다! [기억 파편 1, 2, 3]을 모아 비어진 배경 3곳을 복원하고,\n과거 기억 수리점을 열게 된 결정적 사건의 진실을 마주하세요.";
                 }
             }
 
@@ -332,7 +332,7 @@ namespace FragmentRPG
             bool contradictionDone = PuzzleManager.Instance != null && PuzzleManager.Instance.IsContradictionPuzzleSolved;
             bool allCleared = PuzzleManager.Instance != null && PuzzleManager.Instance.IsEpisodeFullyRepaired;
 
-            string stageTitle = stg == 1 ? "1번맵: 집 거실" : (stg == 2 ? "2번맵: 지하철역" : "3번맵: 기억 속 공간");
+            string stageTitle = stg == 1 ? "Ep.1 빛바래지 않는 멜로디" : (stg == 2 ? "Ep.2 지우고 싶었던 후회" : "Ep.3 기억 수리공의 방");
 
             if (headerTitleText != null)
             {
@@ -385,9 +385,9 @@ namespace FragmentRPG
                 bool c1 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(1);
                 bool c2 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(2);
                 bool c3 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(3);
-                sb.AppendLine(c1 ? "<color=#55FF88>★ Ep.1 시계공 수리 완료</color>" : "• Ep.1 시계공 (진행중)");
-                sb.AppendLine(c2 ? "<color=#55FF88>★ Ep.2 화가 수리 완료</color>" : "• Ep.2 화가 (진행중)");
-                sb.AppendLine(c3 ? "<color=#55FF88>★ Ep.3 수리공 수리 완료</color>" : "• Ep.3 수리공 (진행중)");
+                sb.AppendLine(c1 ? "<color=#55FF88>★ Ep.1 노신부(멜로디) 완료</color>" : "• Ep.1 노신부 (진행중)");
+                sb.AppendLine(c2 ? "<color=#55FF88>★ Ep.2 중년 여성(후회) 완료</color>" : "• Ep.2 중년 여성 (진행중)");
+                sb.AppendLine(c3 ? "<color=#55FF88>★ Ep.3 기억 수리공 완료</color>" : "• Ep.3 기억 수리공 (진행중)");
 
                 inventoryStatusText.text = sb.ToString();
             }
@@ -486,9 +486,9 @@ namespace FragmentRPG
                 : new List<string>();
 
             string prefix = $"EP{stg}_FRAG_";
-            string desc1 = stg == 1 ? "왼쪽 가로등 산책로 다리" : (stg == 2 ? "왼쪽 붓꽃 정원 다리" : "왼쪽 태엽 기어 다리");
-            string desc2 = stg == 1 ? "중앙 시계탑 대리석 다리" : (stg == 2 ? "중앙 팔레트 아치 다리" : "중앙 별빛 코어 다리");
-            string desc3 = stg == 1 ? "오른쪽 벚꽃 벤치 다리" : (stg == 2 ? "오른쪽 조각상 테라스 다리" : "오른쪽 시간의 서고 다리");
+            string desc1 = stg == 1 ? "첫 소절 음표 조각" : (stg == 2 ? "찢어진 편지 첫 조각" : "빛바랜 음표·목공 파편");
+            string desc2 = stg == 1 ? "목공 대패와 도구 조각" : (stg == 2 ? "단골 카페 영수증 조각" : "빗방울 맺힌 편지 파편");
+            string desc3 = stg == 1 ? "마지막 화음 음표 조각" : (stg == 2 ? "용서의 편지 마지막 조각" : "수리점 열쇠·가족 사진 파편");
 
             CreateFragmentOptionButton(prefix + "01", $"기억조각 1 ({desc1})", collected.Contains(prefix + "01"));
             CreateFragmentOptionButton(prefix + "02", $"기억조각 2 ({desc2})", collected.Contains(prefix + "02"));
@@ -605,21 +605,21 @@ namespace FragmentRPG
 
             if (stg == 1)
             {
-                CreateOrderItemButton("STEP_2", "기억 B: [오전 11:30] 정오 기차로 떠나는 딸의 편지를 발견하고 다급해짐");
-                CreateOrderItemButton("STEP_3", "기억 C: [오전 11:55] 딸이 탄 기차를 멈추려 시계탑 태엽에 스스로 멈춤핀을 꽂음");
-                CreateOrderItemButton("STEP_1", "기억 A: [오전 09:00] 아침에 시계탑 문을 열고 하루의 태엽을 감기 시작함");
+                CreateOrderItemButton("STEP_2", "기억 B: 가족의 반대로 음악가의 꿈을 접고 평생 목수로 살아가기로 결심한 날");
+                CreateOrderItemButton("STEP_3", "기억 C: 목공방에서 일하는 평생 동안 마음속으로 흥얼거리며 삶을 버티게 해 준 멜로디");
+                CreateOrderItemButton("STEP_1", "기억 A: 어린 시절 처음 악기를 만지며 음악을 진심으로 사랑하게 되었던 설레는 순간");
             }
             else if (stg == 2)
             {
-                CreateOrderItemButton("STEP_2", "기억 B: [밤 10:00] 어두워진 화실에 폭풍우 속 달빛을 담으려 창문을 활짝 열어젖힘");
-                CreateOrderItemButton("STEP_3", "기억 C: [밤 11:40] 들이친 빗물에 자화상 물감이 번지자 슬픔 속에 캔버스를 덮어둠");
-                CreateOrderItemButton("STEP_1", "기억 A: [오후 06:00] 해 질 녘 화실 이젤 앞에 앉아 마지막 자화상 스케치를 시작함");
+                CreateOrderItemButton("STEP_2", "기억 B: 사소한 오해로 크게 다툰 뒤, 비 내리는 골목길에서 서로 등을 돌렸던 날");
+                CreateOrderItemButton("STEP_3", "기억 C: 화해를 바랐던 친구가 단골 카페 테이블에 몰래 남겨둔 진심 어린 용서의 편지");
+                CreateOrderItemButton("STEP_1", "기억 A: 비 오는 날 아기자기한 단골 카페 창가에서 두 사람이 웃으며 함께 보낸 시절");
             }
             else
             {
-                CreateOrderItemButton("STEP_2", "기억 B: [두 번째 기억] 시계공과 화가의 부서진 기억을 고치며 공명 에너지를 모음");
-                CreateOrderItemButton("STEP_3", "기억 C: [세 번째 기억] 봉인된 서랍에서 자신의 진짜 이름이 적힌 수리공 명패를 되찾음");
-                CreateOrderItemButton("STEP_1", "기억 A: [첫 번째 기억] 상처 입은 기억들을 치유하기 위해 '기억 수리점'의 문을 처음 엶");
+                CreateOrderItemButton("STEP_2", "기억 B: 고통을 피하기 위해 스스로를 기억 수리점에 가두고 타인의 기억만 고쳐온 시간");
+                CreateOrderItemButton("STEP_3", "기억 C: 손님들의 기억을 복원하며 마침내 자신의 진짜 과거와 마주할 용기를 얻은 순간");
+                CreateOrderItemButton("STEP_1", "기억 A: 소중한 사람과의 갑작스러운 이별과 거대한 기억의 사고를 겪었던 결정적 날");
             }
 
             CreateActionButton(slotChoiceButtonContainer, "↺ 순서 다시 선택하기 (초기화)", () =>
@@ -686,16 +686,16 @@ namespace FragmentRPG
             }
 
             string stmtTrue = stg == 1
-                ? "진술 ①: \"그날 아침 9시에 내가 직접 시계탑 문을 열고 태엽을 감았네.\""
+                ? "진술 ①: \"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 평생 목수로 살아왔네.\""
                 : stg == 2
-                    ? "진술 ①: \"해 질 녘에 화실 이젤 앞에 앉아 마지막 자화상을 그리기 시작했어요.\""
-                    : "진술 ①: \"타인의 상처 입은 기억을 고치기 위해 이 기억 수리점을 열었어.\"";
+                    ? "진술 ①: \"비 오는 날이면 친구와 함께 단골 카페 창가에서 자주 시간을 보냈어요.\""
+                    : "진술 ①: \"나는 타인의 부서진 기억을 고치며 이 기억 수리점을 운영해 왔어.\"";
 
             string stmtFalse = stg == 1
-                ? "진술 ②: \"그날 정오(12:00)에 시계탑 종을 정상적으로 울린 뒤에 기차역으로 갔네.\""
+                ? "진술 ②: \"음악을 포기한 뒤로 그 노래는 내 삶에서 아무 의미 없이 완전히 사라져 버렸어.\""
                 : stg == 2
-                    ? "진술 ②: \"폭풍우 치던 밤 내내 화실 창문을 굳게 닫아두어서 빗물이 들어올 리 없었어요.\""
-                    : "진술 ②: \"나는 원래부터 이름도 과거도 없던 빈 껍데기 인형이었어.\"";
+                    ? "진술 ②: \"친구는 끝까지 나를 원망하며 떠났으니, 이 기억은 아예 지워버려야만 해요.\""
+                    : "진술 ②: \"나는 과거도 상처도 없는, 그저 타인의 기억을 구경하는 관찰자일 뿐이야.\"";
 
             CreateActionButton(slotChoiceButtonContainer, stmtTrue, () =>
             {
@@ -743,7 +743,7 @@ namespace FragmentRPG
         {
             ClearContainer(slotChoiceButtonContainer);
 
-            string epName = stg == 1 ? "Ep.1 시계공의 멈춘 시간" : (stg == 2 ? "Ep.2 화가의 지워진 캔버스" : "Ep.3 수리공의 잃어버린 방");
+            string epName = stg == 1 ? "Ep.1 빛바래지 않는 멜로디 (노신부)" : (stg == 2 ? "Ep.2 지우고 싶었던 후회 (중년 여성)" : "Ep.3 기억 수리공의 방 (주인공)");
             if (slotChoiceTitleText != null)
             {
                 slotChoiceTitleText.text = $"★★★ {epName} — 모든 기억 수리 완료! ★★★";
