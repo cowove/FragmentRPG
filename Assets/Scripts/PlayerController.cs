@@ -20,15 +20,15 @@ namespace FragmentRPG
         [Tooltip("대화나 퍼즐 진행 중 이동 잠금 여부")]
         [SerializeField] private bool isMovementLocked = false;
 
-        [Header("Floating & Shadow Motion (공중 부유 + 바닥 그림자)")]
-        [SerializeField] private float baseHoverHeight = 0.06f;
-        [SerializeField] private float idleFloatSpeed = 2.8f;
-        [SerializeField] private float idleFloatAmplitude = 0.03f;
-        [SerializeField] private float walkFloatSpeed = 8.5f;
-        [SerializeField] private float walkFloatAmplitude = 0.045f;
-        [SerializeField] private float walkTiltAngle = 5.0f;
-        [SerializeField] private Vector2 shadowOffset = new Vector2(0f, -0.30f);
-        [SerializeField] private Vector2 shadowBaseScale = new Vector2(0.52f, 0.20f);
+        // 씬 직렬화 캐시에 이전 큰 값이 남지 않도록 코드 상수로 정밀 튜닝
+        private const float BaseHoverHeight = 0.04f;
+        private const float IdleFloatSpeed = 2.6f;
+        private const float IdleFloatAmplitude = 0.022f;
+        private const float WalkFloatSpeed = 8.0f;
+        private const float WalkFloatAmplitude = 0.032f;
+        private const float WalkTiltAngle = 4.5f;
+        private static readonly Vector2 ShadowOffset = new Vector2(0f, -0.26f);
+        private static readonly Vector2 ShadowBaseScale = new Vector2(0.50f, 0.19f);
 
         [Header("Camera Follow Settings (넓어진 맵 카메라 추적)")]
         [SerializeField] private bool enableCameraFollow = true;
@@ -99,7 +99,7 @@ namespace FragmentRPG
             {
                 GameObject visualObj = new GameObject("VisualBody");
                 visualObj.transform.SetParent(transform, false);
-                visualObj.transform.localPosition = new Vector3(0f, baseHoverHeight, 0f);
+                visualObj.transform.localPosition = new Vector3(0f, BaseHoverHeight, 0f);
                 visualBodyTransform = visualObj.transform;
 
                 visualRenderer = visualObj.AddComponent<SpriteRenderer>();
@@ -125,8 +125,8 @@ namespace FragmentRPG
             {
                 GameObject shadowObj = new GameObject("GroundShadow");
                 shadowObj.transform.SetParent(transform, false);
-                shadowObj.transform.localPosition = new Vector3(shadowOffset.x, shadowOffset.y, 0f);
-                shadowObj.transform.localScale = new Vector3(shadowBaseScale.x, shadowBaseScale.y, 1f);
+                shadowObj.transform.localPosition = new Vector3(ShadowOffset.x, ShadowOffset.y, 0f);
+                shadowObj.transform.localScale = new Vector3(ShadowBaseScale.x, ShadowBaseScale.y, 1f);
                 shadowTransform = shadowObj.transform;
 
                 shadowRenderer = shadowObj.AddComponent<SpriteRenderer>();
@@ -213,15 +213,15 @@ namespace FragmentRPG
         /// </summary>
         private void UpdateFloatingAndShadow(bool isMoving)
         {
-            float speed = isMoving ? walkFloatSpeed : idleFloatSpeed;
-            float amp = isMoving ? walkFloatAmplitude : idleFloatAmplitude;
+            float speed = isMoving ? WalkFloatSpeed : IdleFloatSpeed;
+            float amp = isMoving ? WalkFloatAmplitude : IdleFloatAmplitude;
 
             floatTimer += Time.deltaTime * speed;
             float wave = Mathf.Sin(floatTimer); // -1 ~ +1
-            float hoverY = baseHoverHeight + (wave * amp);
+            float hoverY = BaseHoverHeight + (wave * amp);
 
             // 이동 시 진행 방향으로 살짝 기울어지는 생동감 추가
-            float targetTilt = isMoving ? (-moveInput.x * walkTiltAngle) : 0f;
+            float targetTilt = isMoving ? (-moveInput.x * WalkTiltAngle) : 0f;
             currentTilt = Mathf.Lerp(currentTilt, targetTilt, Time.deltaTime * 10f);
 
             if (visualBodyTransform != null)
@@ -234,17 +234,17 @@ namespace FragmentRPG
             if (shadowTransform != null)
             {
                 float heightRatio = (wave + 1f) * 0.5f; // 0(가장 낮음) ~ 1(가장 높음)
-                float scaleFactor = Mathf.Lerp(1.08f, 0.78f, heightRatio);
-                shadowTransform.localPosition = new Vector3(shadowOffset.x, shadowOffset.y, 0f);
+                float scaleFactor = Mathf.Lerp(1.06f, 0.86f, heightRatio);
+                shadowTransform.localPosition = new Vector3(ShadowOffset.x, ShadowOffset.y, 0f);
                 shadowTransform.localScale = new Vector3(
-                    shadowBaseScale.x * scaleFactor,
-                    shadowBaseScale.y * scaleFactor,
+                    ShadowBaseScale.x * scaleFactor,
+                    ShadowBaseScale.y * scaleFactor,
                     1f
                 );
 
                 if (shadowRenderer != null)
                 {
-                    float alpha = Mathf.Lerp(0.48f, 0.24f, heightRatio);
+                    float alpha = Mathf.Lerp(0.46f, 0.30f, heightRatio);
                     shadowRenderer.color = new Color(0f, 0f, 0f, alpha);
                 }
             }
