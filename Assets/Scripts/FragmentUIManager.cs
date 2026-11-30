@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +33,11 @@ namespace FragmentRPG
         [SerializeField] private Text slotChoiceResultText;
         [SerializeField] private Transform slotChoiceButtonContainer;
 
+        [Header("Title / Ending / Fade Transition UI")]
+        [SerializeField] private GameObject titlePanel;
+        [SerializeField] private GameObject endingPanel;
+        [SerializeField] private Image fadeOverlayImage;
+
         [Header("Space & Stage Roots")]
         [SerializeField] private GameObject repairShopRoot;
         [SerializeField] private GameObject stage1Root;
@@ -44,6 +50,8 @@ namespace FragmentRPG
 
         private string currentSpaceId = SpaceRepairShop;
         private InteractableObject activeBlankSlot;
+        private Coroutine typewriterCoroutine;
+        private Coroutine fadeCoroutine;
 
         private readonly List<string> submittedOrderList = new List<string>();
         private string selectedStatementId = "";
@@ -103,6 +111,141 @@ namespace FragmentRPG
             RandomizeAllStageBlankSlots();
 
             SwitchSpace(SpaceRepairShop);
+
+            // 게임 시작 시 감성 타이틀 화면 표시
+            ShowTitleScreen();
+        }
+
+        public void BindTitleEndingAndFade(GameObject titleObj, GameObject endingObj, Image fadeImg)
+        {
+            titlePanel = titleObj;
+            endingPanel = endingObj;
+            fadeOverlayImage = fadeImg;
+        }
+
+        public void ShowTitleScreen()
+        {
+            if (titlePanel != null) titlePanel.SetActive(true);
+            if (endingPanel != null) endingPanel.SetActive(false);
+
+            PlayerController player = FindFirstObjectByType<PlayerController>();
+            if (player != null) player.IsMovementLocked = true;
+        }
+
+        public void StartNewGameFromTitle()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() =>
+            {
+                if (titlePanel != null) titlePanel.SetActive(false);
+                if (endingPanel != null) endingPanel.SetActive(false);
+                ResetPuzzleMap();
+            });
+        }
+
+        public void ContinueGameFromTitle()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() =>
+            {
+                if (titlePanel != null) titlePanel.SetActive(false);
+                if (endingPanel != null) endingPanel.SetActive(false);
+                if (StorySaveManager.Instance != null) StorySaveManager.Instance.LoadGame();
+                SwitchSpace(SpaceRepairShop);
+            });
+        }
+
+        public void ShowEndingCredits()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleSuccess();
+            FadeAndExecute(() =>
+            {
+                if (slotChoicePanel != null) slotChoicePanel.SetActive(false);
+                if (endingPanel != null) endingPanel.SetActive(true);
+                PlayerController player = FindFirstObjectByType<PlayerController>();
+                if (player != null) player.IsMovementLocked = true;
+            });
+        }
+
+        public void CloseEndingToShop()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayButtonClick();
+            FadeAndExecute(() =>
+            {
+                if (endingPanel != null) endingPanel.SetActive(false);
+                SwitchSpace(SpaceRepairShop);
+            });
+        }
+
+        private void FadeAndExecute(Action midAction)
+        {
+            if (fadeOverlayImage == null)
+            {
+                midAction?.Invoke();
+                return;
+            }
+            if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+            fadeCoroutine = StartCoroutine(FadeRoutine(midAction));
+        }
+
+        private IEnumerator FadeRoutine(Action midAction)
+        {
+            fadeOverlayImage.gameObject.SetActive(true);
+            fadeOverlayImage.raycastTarget = true;
+
+            float duration = 0.28f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float a = Mathf.Clamp01(elapsed / duration);
+                fadeOverlayImage.color = new Color(0.03f, 0.04f, 0.08f, a);
+                yield return null;
+            }
+
+            midAction?.Invoke();
+            yield return new WaitForSecondsRealtime(0.08f);
+
+            elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float a = 1f - Mathf.Clamp01(elapsed / duration);
+                fadeOverlayImage.color = new Color(0.03f, 0.04f, 0.08f, a);
+                yield return null;
+            }
+
+            fadeOverlayImage.color = new Color(0.03f, 0.04f, 0.08f, 0f);
+            fadeOverlayImage.raycastTarget = false;
+            fadeOverlayImage.gameObject.SetActive(false);
+            fadeCoroutine = null;
+        }
+
+        private void ShowDialogWithTypewriter(string speaker, string fullBody)
+        {
+            if (dialogPanel != null) dialogPanel.SetActive(true);
+            if (dialogSpeakerText != null) dialogSpeakerText.text = speaker;
+            if (dialogBodyText == null) return;
+
+            if (typewriterCoroutine != null) StopCoroutine(typewriterCoroutine);
+            typewriterCoroutine = StartCoroutine(TypewriterRoutine(fullBody));
+        }
+
+        private IEnumerator TypewriterRoutine(string fullText)
+        {
+            dialogBodyText.text = "";
+            int charIndex = 0;
+            foreach (char ch in fullText)
+            {
+                dialogBodyText.text += ch;
+                charIndex++;
+                if (charIndex % 3 == 0 && !char.IsWhiteSpace(ch) && SoundManager.Instance != null)
+                {
+                    SoundManager.Instance.PlayTypeTick();
+                }
+                yield return new WaitForSecondsRealtime(0.018f);
+            }
+            typewriterCoroutine = null;
         }
 
         /// <summary>
@@ -276,14 +419,31 @@ namespace FragmentRPG
             HandleTargetChanged(InteractionManager.Instance != null ? InteractionManager.Instance.CurrentTarget : null);
         }
 
-        public void EnterRepairShop() => SwitchSpace(SpaceRepairShop);
-        public void EnterStage1() => SwitchSpace(SpaceStage1);
-        public void EnterStage2() => SwitchSpace(SpaceStage2);
-        public void EnterStage3() => SwitchSpace(SpaceStage3);
+        public void EnterRepairShop()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() => SwitchSpace(SpaceRepairShop));
+        }
+        public void EnterStage1()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() => SwitchSpace(SpaceStage1));
+        }
+        public void EnterStage2()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() => SwitchSpace(SpaceStage2));
+        }
+        public void EnterStage3()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() => SwitchSpace(SpaceStage3));
+        }
 
         private void HandlePortalTriggered(string destinationSpaceId)
         {
-            SwitchSpace(destinationSpaceId);
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPortal();
+            FadeAndExecute(() => SwitchSpace(destinationSpaceId));
         }
 
         public void ResetPuzzleMap()
@@ -436,17 +596,14 @@ namespace FragmentRPG
 
         private void HandleClueCollected(string clueId, string title, string description)
         {
-            if (dialogPanel != null) dialogPanel.SetActive(true);
-            if (dialogSpeakerText != null) dialogSpeakerText.text = $"아이템 획득: {title}";
-            if (dialogBodyText != null) dialogBodyText.text = $"{description}\n(가운데 비어진 배경 칸으로 가서 [E / Space]를 눌러 끼워 넣으세요!)";
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayCluePickup();
+            ShowDialogWithTypewriter($"아이템 획득: {title}", $"{description}\n(비어진 배경 칸으로 가서 [E / Space]를 눌러 끼워 넣으세요!)");
             RefreshHUD();
         }
 
         private void HandleDialogPrinted(string speaker, string line, int step, int total)
         {
-            if (dialogPanel != null) dialogPanel.SetActive(true);
-            if (dialogSpeakerText != null) dialogSpeakerText.text = $"{speaker} ({step}/{total})";
-            if (dialogBodyText != null) dialogBodyText.text = line;
+            ShowDialogWithTypewriter($"{speaker} ({step}/{total})", line);
         }
 
         private void HandleBlankSlotInteracted(InteractableObject blankSlot)
@@ -524,18 +681,15 @@ namespace FragmentRPG
         {
             if (success)
             {
+                if (SoundManager.Instance != null) SoundManager.Instance.PlaySlotRestored();
                 CloseSlotChoicePanel();
-                if (dialogPanel != null) dialogPanel.SetActive(true);
-                if (dialogSpeakerText != null) dialogSpeakerText.text = $"배경 퍼즐 복원 성공! ({slot.DisplayName})";
-                if (dialogBodyText != null)
-                {
-                    int filled = PuzzleManager.Instance != null ? PuzzleManager.Instance.FilledBlankSlots : 0;
-                    dialogBodyText.text = $"기억조각이 비어진 배경에 딱 맞아떨어지며 다리가 복원되었습니다! (진행도: {filled}/3)";
-                }
+                int filled = PuzzleManager.Instance != null ? PuzzleManager.Instance.FilledBlankSlots : 0;
+                ShowDialogWithTypewriter($"배경 퍼즐 복원 성공! ({slot.DisplayName})", $"기억조각이 비어진 배경에 딱 맞아떨어지며 공간이 복원되었습니다! (진행도: {filled}/3)");
                 RefreshHUD();
             }
             else
             {
+                if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleFail();
                 if (slotChoiceResultText != null)
                 {
                     slotChoiceResultText.text = $"<color=#FF6666>✕ 선택한 조각은 이 배경 빈칸({slot.DisplayName})과 맞지 않습니다! 다른 번호의 기억조각을 넣어보세요.</color>";
@@ -757,10 +911,19 @@ namespace FragmentRPG
                 slotChoiceResultText.text = "<color=#55FF88>이제 '기억 수리점 대공방'으로 돌아가 의뢰인에게 수리 결과를 전하거나 다음 스테이지로 이동하세요!</color>";
             }
 
-            CreateActionButton(slotChoiceButtonContainer, "★ 기억 수리점 대공방으로 즉시 귀환하기", () =>
+            if (stg == 3)
+            {
+                CreateActionButton(slotChoiceButtonContainer, "★ 최종 엔딩 크레딧 보기", () =>
+                {
+                    CloseSlotChoicePanel();
+                    ShowEndingCredits();
+                }, new Color(0.52f, 0.32f, 0.68f, 1f));
+            }
+
+            CreateActionButton(slotChoiceButtonContainer, "★ 기억 수리점 공방으로 귀환하기", () =>
             {
                 CloseSlotChoicePanel();
-                SwitchSpace(SpaceRepairShop);
+                EnterRepairShop();
             }, new Color(0.20f, 0.58f, 0.40f, 1f));
 
             CreateActionButton(slotChoiceButtonContainer, "✕ 창 닫고 완성된 맵 더 둘러보기", CloseSlotChoicePanel, new Color(0.35f, 0.38f, 0.48f, 1f));

@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_FinalStory_v14";
+        private const string AutoBuildKey = "FragmentRPG_TitleEndingSoundFade_v15";
 
         static Editor_RoomBuilder()
         {
@@ -99,6 +99,7 @@ namespace FragmentRPG.EditorTools
             InteractionManager interactionMgr = managerRoot.AddComponent<InteractionManager>();
             managerRoot.AddComponent<PuzzleManager>();
             managerRoot.AddComponent<StorySaveManager>();
+            managerRoot.AddComponent<SoundManager>();
             FragmentUIManager uiMgr = managerRoot.AddComponent<FragmentUIManager>();
 
             // 2. 플레이어 생성
@@ -1017,6 +1018,42 @@ namespace FragmentRPG.EditorTools
                 past3Root,
                 mainFloorSr
             );
+
+            // =================================================================
+            // 감성 메인 타이틀 화면 (TitleScreenPanel)
+            // =================================================================
+            GameObject titlePanel = CreateUIPanel(canvasObj.transform, "TitleScreenPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.06f, 0.11f, 0.96f));
+            CreateUIText(titlePanel.transform, "TitleLogo", "FRAGMENT RPG", defaultFont, 54, TextAnchor.MiddleCenter, new Color(1.0f, 0.88f, 0.48f, 1f), new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.84f), Vector2.zero, Vector2.zero);
+            CreateUIText(titlePanel.transform, "TitleSub", "— 기억을 수리하는 공방 —\nTeam Re:Call  |  Capstone Design Project", defaultFont, 19, TextAnchor.MiddleCenter, new Color(0.82f, 0.88f, 0.98f, 1f), new Vector2(0.15f, 0.48f), new Vector2(0.85f, 0.64f), Vector2.zero, Vector2.zero);
+
+            CreateTopNavButton(titlePanel.transform, "Btn_StartNewGame", "▶  새로 시작하기", defaultFont, new Vector2(0.36f, 0.34f), new Vector2(0.64f, 0.43f), new Color(0.22f, 0.48f, 0.38f, 1f), uiMgr.StartNewGameFromTitle);
+            CreateTopNavButton(titlePanel.transform, "Btn_ContinueGame", "↺  이어하기 (저장 불러오기)", defaultFont, new Vector2(0.36f, 0.23f), new Vector2(0.64f, 0.31f), new Color(0.22f, 0.34f, 0.54f, 1f), uiMgr.ContinueGameFromTitle);
+
+            CreateUIText(titlePanel.transform, "TitleControls", "조작법:  이동 [WASD / 방향키]   |   상호작용 [E / Space]   |   퍼즐 선택 [마우스 클릭]", defaultFont, 14, TextAnchor.MiddleCenter, new Color(0.68f, 0.75f, 0.88f, 0.9f), new Vector2(0.1f, 0.08f), new Vector2(0.9f, 0.16f), Vector2.zero, Vector2.zero);
+            titlePanel.SetActive(true);
+
+            // =================================================================
+            // 최종 엔딩 크레딧 화면 (EndingCreditsPanel)
+            // =================================================================
+            GameObject endingPanel = CreateUIPanel(canvasObj.transform, "EndingCreditsPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.10f, 0.97f));
+            CreateUIText(endingPanel.transform, "EndingTitle", "★  FRAGMENT RPG — FIN  ★", defaultFont, 40, TextAnchor.MiddleCenter, new Color(1.0f, 0.88f, 0.48f, 1f), new Vector2(0.1f, 0.72f), new Vector2(0.9f, 0.88f), Vector2.zero, Vector2.zero);
+            CreateUIText(endingPanel.transform, "EndingMessage",
+                "노신부의 빛바래지 않는 멜로디,\n중년 여성의 슬픔을 안고 나아가는 용기,\n그리고 마침내 자신의 진짜 과거와 마주한 기억 수리공.\n\n상처를 회복한 주인공은 비로소 진짜 기억 수리점의 주인이 되어,\n오늘도 새로운 손님을 맞이할 준비를 합니다.\n\n— Team Re:Call (Capstone Design) —",
+                defaultFont, 18, TextAnchor.MiddleCenter, new Color(0.92f, 0.94f, 1.0f, 1f), new Vector2(0.12f, 0.30f), new Vector2(0.88f, 0.70f), Vector2.zero, Vector2.zero);
+
+            CreateTopNavButton(endingPanel.transform, "Btn_EndingToShop", "공방으로 돌아가기", defaultFont, new Vector2(0.28f, 0.14f), new Vector2(0.48f, 0.22f), new Color(0.22f, 0.48f, 0.38f, 1f), uiMgr.CloseEndingToShop);
+            CreateTopNavButton(endingPanel.transform, "Btn_EndingToTitle", "타이틀 화면으로", defaultFont, new Vector2(0.52f, 0.14f), new Vector2(0.72f, 0.22f), new Color(0.32f, 0.36f, 0.50f, 1f), uiMgr.ShowTitleScreen);
+            endingPanel.SetActive(false);
+
+            // =================================================================
+            // 화면 페이드 전환 오버레이 (FadeOverlay)
+            // =================================================================
+            GameObject fadeObj = CreateUIPanel(canvasObj.transform, "FadeOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.03f, 0.04f, 0.08f, 0f));
+            Image fadeImg = fadeObj.GetComponent<Image>();
+            fadeImg.raycastTarget = false;
+            fadeObj.SetActive(false);
+
+            uiMgr.BindTitleEndingAndFade(titlePanel, endingPanel, fadeImg);
         }
 
         private static void CreateTopNavButton(Transform parent, string name, string label, Font font, Vector2 anchorMin, Vector2 anchorMax, Color bgColor, UnityEngine.Events.UnityAction action)
