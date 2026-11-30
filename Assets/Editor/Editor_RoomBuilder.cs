@@ -2176,10 +2176,6 @@ namespace FragmentRPG.EditorTools
                             tex.SetPixel(x, y, new Color(0.88f, 0.92f, 0.98f, 1f));
                         }
                     }
-                    else if (shadowDist <= 11f)
-                    {
-                        tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0.35f));
-                    }
                     else
                     {
                         tex.SetPixel(x, y, Color.clear);

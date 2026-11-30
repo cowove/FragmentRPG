@@ -27,8 +27,8 @@ namespace FragmentRPG
         [SerializeField] private float walkFloatSpeed = 9.5f;
         [SerializeField] private float walkFloatAmplitude = 0.11f;
         [SerializeField] private float walkTiltAngle = 7.0f;
-        [SerializeField] private Vector2 shadowOffset = new Vector2(0f, -0.38f);
-        [SerializeField] private Vector2 shadowBaseScale = new Vector2(0.68f, 0.28f);
+        [SerializeField] private Vector2 shadowOffset = new Vector2(0f, -0.32f);
+        [SerializeField] private Vector2 shadowBaseScale = new Vector2(0.54f, 0.22f);
 
         [Header("Camera Follow Settings (넓어진 맵 카메라 추적)")]
         [SerializeField] private bool enableCameraFollow = true;
