@@ -21,14 +21,14 @@ namespace FragmentRPG
         [SerializeField] private bool isMovementLocked = false;
 
         [Header("Floating & Shadow Motion (공중 부유 + 바닥 그림자)")]
-        [SerializeField] private float baseHoverHeight = 0.14f;
-        [SerializeField] private float idleFloatSpeed = 3.2f;
-        [SerializeField] private float idleFloatAmplitude = 0.08f;
-        [SerializeField] private float walkFloatSpeed = 9.5f;
-        [SerializeField] private float walkFloatAmplitude = 0.11f;
-        [SerializeField] private float walkTiltAngle = 7.0f;
-        [SerializeField] private Vector2 shadowOffset = new Vector2(0f, -0.32f);
-        [SerializeField] private Vector2 shadowBaseScale = new Vector2(0.54f, 0.22f);
+        [SerializeField] private float baseHoverHeight = 0.06f;
+        [SerializeField] private float idleFloatSpeed = 2.8f;
+        [SerializeField] private float idleFloatAmplitude = 0.03f;
+        [SerializeField] private float walkFloatSpeed = 8.5f;
+        [SerializeField] private float walkFloatAmplitude = 0.045f;
+        [SerializeField] private float walkTiltAngle = 5.0f;
+        [SerializeField] private Vector2 shadowOffset = new Vector2(0f, -0.30f);
+        [SerializeField] private Vector2 shadowBaseScale = new Vector2(0.52f, 0.20f);
 
         [Header("Camera Follow Settings (넓어진 맵 카메라 추적)")]
         [SerializeField] private bool enableCameraFollow = true;
