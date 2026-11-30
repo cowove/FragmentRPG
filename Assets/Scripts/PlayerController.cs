@@ -21,14 +21,14 @@ namespace FragmentRPG
         [SerializeField] private bool isMovementLocked = false;
 
         // 씬 직렬화 캐시에 이전 큰 값이 남지 않도록 코드 상수로 정밀 튜닝
-        private const float BaseHoverHeight = 0.04f;
+        private const float BaseHoverHeight = 0.06f;
         private const float IdleFloatSpeed = 2.6f;
-        private const float IdleFloatAmplitude = 0.022f;
+        private const float IdleFloatAmplitude = 0.028f;
         private const float WalkFloatSpeed = 8.0f;
-        private const float WalkFloatAmplitude = 0.032f;
+        private const float WalkFloatAmplitude = 0.038f;
         private const float WalkTiltAngle = 4.5f;
-        private static readonly Vector2 ShadowOffset = new Vector2(0f, -0.26f);
-        private static readonly Vector2 ShadowBaseScale = new Vector2(0.50f, 0.19f);
+        private static readonly Vector2 ShadowOffset = new Vector2(0f, -0.39f);
+        private static readonly Vector2 ShadowBaseScale = new Vector2(0.56f, 0.22f);
 
         [Header("Camera Follow Settings (넓어진 맵 카메라 추적)")]
         [SerializeField] private bool enableCameraFollow = true;
@@ -159,9 +159,16 @@ namespace FragmentRPG
                     float dx = (x - c) / maxR;
                     float dy = (y - c) / maxR;
                     float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                    float alpha = Mathf.Clamp01(1f - dist);
-                    alpha = alpha * alpha; // 중심이 진하고 테두리가 부드럽게 퍼지는 그림자
-                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, alpha));
+                    if (dist > 1f)
+                    {
+                        tex.SetPixel(x, y, Color.clear);
+                    }
+                    else
+                    {
+                        // 중심부가 또렷하고 바깥만 부드럽게 떨어지는 2D RPG 타원 그림자
+                        float alpha = dist < 0.65f ? 0.92f : Mathf.Clamp01((1f - dist) / 0.35f) * 0.92f;
+                        tex.SetPixel(x, y, new Color(0f, 0f, 0f, alpha));
+                    }
                 }
             }
 
@@ -244,7 +251,7 @@ namespace FragmentRPG
 
                 if (shadowRenderer != null)
                 {
-                    float alpha = Mathf.Lerp(0.46f, 0.30f, heightRatio);
+                    float alpha = Mathf.Lerp(0.58f, 0.36f, heightRatio);
                     shadowRenderer.color = new Color(0f, 0f, 0f, alpha);
                 }
             }
