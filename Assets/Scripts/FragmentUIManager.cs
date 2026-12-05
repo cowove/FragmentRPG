@@ -223,6 +223,12 @@ namespace FragmentRPG
 
         private void ShowDialogWithTypewriter(string speaker, string fullBody)
         {
+            if (typewriterCoroutine != null)
+            {
+                StopCoroutine(typewriterCoroutine);
+                typewriterCoroutine = null;
+            }
+
             if (dialogPanel != null) dialogPanel.SetActive(true);
             if (dialogSpeakerText != null) dialogSpeakerText.text = speaker;
             if (dialogBodyText == null) return;
@@ -390,6 +396,12 @@ namespace FragmentRPG
                 }
             }
 
+            if (typewriterCoroutine != null)
+            {
+                StopCoroutine(typewriterCoroutine);
+                typewriterCoroutine = null;
+            }
+
             if (dialogPanel != null)
             {
                 dialogPanel.SetActive(true);
@@ -498,15 +510,15 @@ namespace FragmentRPG
             {
                 if (inShop)
                 {
-                    headerTitleText.text = "[거점: 기억 수리점 대공방] 의뢰인과 대화하거나 작업대 포털(Ep.1 / Ep.2 / Ep.3)로 입장하세요!";
+                    headerTitleText.text = "[거점: 기억 수리점 공방] 손님과 대화하거나 작업대 포털(Ep.1 / Ep.2 / Ep.3)로 입장하세요!";
                 }
                 else
                 {
                     headerTitleText.text = allCleared
                         ? $"★ [{stageTitle} — 모든 기억 수리 완료!] 귀환 포털로 수리점 공방에 복귀하세요!"
                         : mapDone
-                            ? $"★ [{stageTitle} — 다리 복원 완료!] 위쪽 광장에서 과거의 기억 3곳을 본 뒤 [기억 수리 제단]을 조사하세요!"
-                            : $"[{stageTitle}] 넓은 맵을 탐색해 기억조각 1, 2, 3을 모아 끊어진 배경({filled}/{total})을 복원하세요!";
+                            ? $"★ [{stageTitle} — 배경 복원 완료!] 맵 위쪽의 과거 기억 3곳을 본 뒤 [기억 수리 제단]을 조사하세요!"
+                            : $"[{stageTitle}] 맵을 탐색해 기억조각 1, 2, 3을 모아 비어진 배경({filled}/{total})을 복원하세요!";
                 }
             }
 
@@ -703,15 +715,13 @@ namespace FragmentRPG
             if (stageNum == 2 && pastMemoryStage2 != null) pastMemoryStage2.SetActive(true);
             if (stageNum == 3 && pastMemoryStage3 != null) pastMemoryStage3.SetActive(true);
 
-            if (dialogPanel != null) dialogPanel.SetActive(true);
-            if (dialogSpeakerText != null)
-            {
-                dialogSpeakerText.text = $"★ [Ep.{stageNum} 퍼즐 ③ 공간 복원 완료] 위쪽 광장에 과거의 기억이 나타났습니다!";
-            }
-            if (dialogBodyText != null)
-            {
-                dialogBodyText.text = "복원된 다리를 건너 위쪽 광장의 [과거의 기억 환영 3곳]을 확인한 뒤,\n광장 중앙의 [기억 수리 제단]에서 ① 기억 순서 맞추기와 ② 잘못된 기억 찾기를 완료하세요!";
-            }
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleSuccess();
+
+            // ShowDialogWithTypewriter를 통해 이전 타이핑 코루틴을 깔끔하게 중단하고 새 안내 문구 출력
+            ShowDialogWithTypewriter(
+                $"★ [Ep.{stageNum} 퍼즐 ③ 배경 복원 완료] 과거의 기억이 나타났습니다!",
+                "비어 있던 배경 3곳이 모두 온전하게 복원되었습니다!\n맵 위쪽의 [과거의 기억 환영 3곳]을 확인한 뒤, [기억 수리 제단]에서 ① 기억 순서 맞추기와 ② 잘못된 기억 찾기를 완료하세요!"
+            );
 
             RefreshHUD();
         }
