@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_UnifiedStoryAndMaps_v16";
+        private const string AutoBuildKey = "FragmentRPG_CustomNpcAndItemIcons_v17";
 
         static Editor_RoomBuilder()
         {
@@ -122,7 +122,7 @@ namespace FragmentRPG.EditorTools
             playerCollider.size = new Vector2(0.65f, 0.65f);
 
             playerObj.AddComponent<PlayerController>();
-            CreateWorldLabel(playerObj.transform, "수리공(플레이어)", new Vector3(0f, 0.72f, 0f), new Color(0.55f, 0.95f, 1f, 1f), 0.062f);
+            CreateWorldLabel(playerObj.transform, "수리공", new Vector3(0f, 0.72f, 0f), new Color(0.55f, 0.95f, 1f, 1f), 0.062f);
             interactionMgr.SetPlayerTransform(playerObj.transform);
 
             // 3. 거점 공간: 넓어진 『기억 수리점 대공방 (RepairShop_Space)』 (16.0 x 11.33 월드 유닛)
@@ -253,7 +253,12 @@ namespace FragmentRPG.EditorTools
             bgSr.sortingOrder = -10;
             FitSpriteToWorldSize(shopBg.transform, shopBgSprite, 16.0f, 11.33f);
 
-            CreateWorldLabel(shopRoot.transform, "『기억 수리점 대공방』 — 각 의뢰인과 대화하고 작업대 포털(Ep.1 / Ep.2 / Ep.3)을 조사해 기억 공간으로 입장하세요", new Vector3(1.2f, 4.9f, 0f), new Color(1f, 0.92f, 0.58f, 0.98f), 0.062f);
+            Sprite sprOldPriest = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_NPC_OldPriest.png") ?? charSprite;
+            Sprite sprWoman = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_NPC_Woman.png") ?? charSprite;
+            Sprite sprInnerVoice = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_NPC_InnerVoice.png") ?? charSprite;
+            Sprite sprMusicSheet = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_Item_MusicSheet.png") ?? portalSprite;
+            Sprite sprTornLetter = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_Item_TornLetter.png") ?? portalSprite;
+            Sprite sprRiftKey = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_Item_RiftKey.png") ?? portalSprite;
 
             // [좌측 의뢰 구역] Ep.1 첫 번째 손님: 노신부 (빛바래지 않는 멜로디)
             CreateShopClientNPC(
@@ -261,9 +266,9 @@ namespace FragmentRPG.EditorTools
                 "NPC_Client_OldPriest",
                 new Vector3(-4.2f, 0.7f, 0f),
                 "NPC_SHOP_EP1",
-                "Ep.1 손님: 노신부",
-                new Color(1.0f, 0.84f, 0.42f, 1f),
-                charSprite,
+                "노신부",
+                Color.white,
+                sprOldPriest,
                 new string[]
                 {
                     "\"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 포기하고 평생 목수로 살아왔네.\"",
@@ -282,10 +287,10 @@ namespace FragmentRPG.EditorTools
                 "Portal_Stage1_Melody",
                 new Vector3(-2.3f, 0.7f, 0f),
                 "PORTAL_STAGE_1",
-                "낡은 악보 (Ep.1 집 거실 입장)",
+                "낡은 악보",
                 FragmentUIManager.SpaceStage1,
-                new Color(1.0f, 0.88f, 0.35f, 1.0f),
-                portalSprite
+                Color.white,
+                sprMusicSheet
             );
 
             // [중앙 의뢰 구역] Ep.2 두 번째 손님: 중년 여성 (지우고 싶었던 후회 — 지하철)
@@ -294,9 +299,9 @@ namespace FragmentRPG.EditorTools
                 "NPC_Client_Woman",
                 new Vector3(0.3f, 0.7f, 0f),
                 "NPC_SHOP_EP2",
-                "Ep.2 손님: 중년 여성",
-                new Color(0.95f, 0.58f, 0.78f, 1f),
-                charSprite,
+                "중년 여성",
+                Color.white,
+                sprWoman,
                 new string[]
                 {
                     "\"과거 친구와 사소한 오해로 다툰 뒤, 지하철역에서 등을 돌린 채 끝내 화해하지 못하고 친구가 세상을 떠났어요.\"",
@@ -315,10 +320,10 @@ namespace FragmentRPG.EditorTools
                 "Portal_Stage2_Regret",
                 new Vector3(2.1f, 0.7f, 0f),
                 "PORTAL_STAGE_2",
-                "찢어진 편지 (Ep.2 지하철역 입장)",
+                "찢어진 편지",
                 FragmentUIManager.SpaceStage2,
-                new Color(0.75f, 0.55f, 1.0f, 1.0f),
-                portalSprite
+                Color.white,
+                sprTornLetter
             );
 
             // [우측 의뢰 구역] Ep.3 기억 수리공의 방 (주인공 자신의 이야기)
@@ -327,9 +332,9 @@ namespace FragmentRPG.EditorTools
                 "NPC_Client_InnerVoice",
                 new Vector3(4.6f, 0.7f, 0f),
                 "NPC_SHOP_EP3",
-                "Ep.3 내면의 목소리",
-                new Color(0.55f, 0.95f, 1.0f, 1f),
-                charSprite,
+                "내면의 목소리",
+                Color.white,
+                sprInnerVoice,
                 new string[]
                 {
                     "\"앞선 두 손님의 기억을 고치는 동안, 네 기억 깊은 곳에서 정체 모를 균열과 오류가 발생하기 시작했다.\"",
@@ -348,10 +353,10 @@ namespace FragmentRPG.EditorTools
                 "Portal_Stage3_Room",
                 new Vector3(6.4f, 0.7f, 0f),
                 "PORTAL_STAGE_3",
-                "균열의 열쇠 (Ep.3 기억 수리공의 방 입장)",
+                "균열의 열쇠",
                 FragmentUIManager.SpaceStage3,
-                new Color(0.45f, 1.0f, 0.85f, 1.0f),
-                portalSprite
+                Color.white,
+                sprRiftKey
             );
 
             // 대공방 외곽 벽 콜라이더 (16.0 x 11.33 월드 유닛)
@@ -1147,6 +1152,12 @@ namespace FragmentRPG.EditorTools
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Left.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Center.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Right.png", 48f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_OldPriest.png", 64f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_Woman.png", 64f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_InnerVoice.png", 64f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Item_MusicSheet.png", 64f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Item_TornLetter.png", 64f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Item_RiftKey.png", 64f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_PuzzlePiece.png", 64f, FilterMode.Bilinear);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Character.png", 64f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Clocktower.png", 48f, FilterMode.Point);
