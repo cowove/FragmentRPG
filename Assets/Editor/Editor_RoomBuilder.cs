@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_CenterpiecePuzzleBoards_v18";
+        private const string AutoBuildKey = "FragmentRPG_Ep1SheetMusicModal_v19";
 
         static Editor_RoomBuilder()
         {
@@ -440,105 +440,89 @@ namespace FragmentRPG.EditorTools
             CreateInvisibleWall(envRoot.transform, "Bound_Left", new Vector3(-7.4f, 0f, 0f), new Vector2(0.5f, 12.0f));
             CreateInvisibleWall(envRoot.transform, "Bound_Right", new Vector3(9.8f, 0f, 0f), new Vector2(0.5f, 12.0f));
 
-            // 6. 맵 중앙에 펼쳐진 대형 퍼즐 보드 (Ep.1 대형 악보 / Ep.2 대형 편지지 / Ep.3 대형 기억 석판) 및 가려진 3개 빈칸!
-            string boardPath = stageNum == 1 ? $"{SpriteFolder}/Spr_Board_MusicSheet.png" :
-                               stageNum == 2 ? $"{SpriteFolder}/Spr_Board_Letter.png" :
-                                               $"{SpriteFolder}/Spr_Board_MemoryTablet.png";
-            Sprite boardSprite = AssetDatabase.LoadAssetAtPath<Sprite>(boardPath);
-            if (boardSprite != null)
-            {
-                GameObject boardObj = new GameObject("CenterPuzzleBoard");
-                boardObj.transform.SetParent(stageRoot.transform, false);
-                boardObj.transform.position = new Vector3(1.2f, 0.25f, 0f);
-                SpriteRenderer bSr = boardObj.AddComponent<SpriteRenderer>();
-                bSr.sprite = boardSprite;
-                bSr.sortingOrder = -6;
-                FitSpriteToWorldSize(boardObj.transform, boardSprite, 9.0f, 2.6f);
-            }
-
-            GameObject slotsRoot = new GameObject("BackgroundPuzzleSlots");
-            slotsRoot.transform.SetParent(stageRoot.transform, false);
-
+            // 6 & 7. Ep.1(집 거실)은 소파를 가리지 않고 '탁자 위 악보(클릭 시 팝업)' + '맵 곳곳 흩어진 악보 종이 6장(랜덤 3개 진짜 조각)'으로 구성!
             string prefix = $"EP{stageNum}_";
-            string s1Name = stageNum == 1 ? "빈 악보 1" : (stageNum == 2 ? "빈 편지 1" : "빈 기억 1");
-            string s2Name = stageNum == 1 ? "빈 악보 2" : (stageNum == 2 ? "빈 편지 2" : "빈 기억 2");
-            string s3Name = stageNum == 1 ? "빈 악보 3" : (stageNum == 2 ? "빈 편지 3" : "빈 기억 3");
-
-            CreateRichBlankSlot(
-                slotsRoot.transform,
-                "BlankSlot_01",
-                new Vector3(-1.65f, 0.25f, 0f),
-                prefix + "SLOT_01",
-                s1Name,
-                $"[{s1Name}]",
-                prefix + "FRAG_01",
-                voidSlotSprite,
-                restoredLeftSprite,
-                null
-            );
-
-            CreateRichBlankSlot(
-                slotsRoot.transform,
-                "BlankSlot_02",
-                new Vector3(1.2f, 0.25f, 0f),
-                prefix + "SLOT_02",
-                s2Name,
-                $"[{s2Name}]",
-                prefix + "FRAG_02",
-                voidSlotSprite,
-                restoredCenterSprite,
-                null
-            );
-
-            CreateRichBlankSlot(
-                slotsRoot.transform,
-                "BlankSlot_03",
-                new Vector3(4.05f, 0.25f, 0f),
-                prefix + "SLOT_03",
-                s3Name,
-                $"[{s3Name}]",
-                prefix + "FRAG_03",
-                voidSlotSprite,
-                restoredRightSprite,
-                null
-            );
-
-            // 7. 넓어진 아래쪽 맵 곳곳에 기억조각 1, 2, 3 배치
             GameObject clueParent = new GameObject("ClueFragments");
             clueParent.transform.SetParent(stageRoot.transform, false);
 
-            CreateClueObject(
-                clueParent.transform,
-                "Item_MemoryFragment_1",
-                new Vector3(-4.8f, -3.5f, 0f),
-                prefix + "FRAG_01",
-                "기억조각 1",
-                $"{s1Name}의 끊어진 공간을 복원하는 첫 번째 기억 퍼즐 조각입니다.",
-                new Color(1.0f, 0.86f, 0.32f, 1.0f),
-                puzzlePieceSprite
-            );
+            if (stageNum == 1)
+            {
+                Sprite sheetItemSpr = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_Item_MusicSheet.png") ?? puzzlePieceSprite;
 
-            CreateClueObject(
-                clueParent.transform,
-                "Item_MemoryFragment_2",
-                new Vector3(7.0f, -2.6f, 0f),
-                prefix + "FRAG_02",
-                "기억조각 2",
-                $"{s2Name}의 끊어진 공간을 복원하는 두 번째 기억 퍼즐 조각입니다.",
-                new Color(0.45f, 0.98f, 0.65f, 1.0f),
-                puzzlePieceSprite
-            );
+                // 거실 중앙 커피 테이블 위의 '탁자 위 악보' (마우스 클릭 또는 E/Space로 대형 악보 팝업 열기!)
+                GameObject tableSheetObj = new GameObject("TableMusicSheet");
+                tableSheetObj.transform.SetParent(stageRoot.transform, false);
+                tableSheetObj.transform.position = new Vector3(1.1f, -1.15f, 0f);
+                tableSheetObj.transform.localScale = new Vector3(1.05f, 1.05f, 1f);
 
-            CreateClueObject(
-                clueParent.transform,
-                "Item_MemoryFragment_3",
-                new Vector3(1.2f, -4.8f, 0f),
-                prefix + "FRAG_03",
-                "기억조각 3",
-                $"{s3Name}의 끊어진 공간을 복원하는 세 번째 기억 퍼즐 조각입니다.",
-                new Color(1.0f, 0.55f, 0.88f, 1.0f),
-                puzzlePieceSprite
-            );
+                SpriteRenderer tsSr = tableSheetObj.AddComponent<SpriteRenderer>();
+                tsSr.sprite = sheetItemSpr;
+                tsSr.color = new Color(1f, 0.96f, 0.80f, 1f);
+                tsSr.sortingOrder = 11;
+
+                BoxCollider2D tsCol = tableSheetObj.AddComponent<BoxCollider2D>();
+                tsCol.isTrigger = true;
+                tsCol.size = new Vector2(1.1f, 1.1f);
+
+                InteractableObject tsIo = tableSheetObj.AddComponent<InteractableObject>();
+                tsIo.SetupMusicSheetTable("EP1_TABLE_SHEET", "탁자 위 악보");
+                CreateWorldLabel(tableSheetObj.transform, "♪ 탁자 위 악보\n(클릭 / E)", new Vector3(0f, 0.72f, 0f), new Color(1f, 0.92f, 0.45f, 1f), 0.06f);
+
+                // 거실 곳곳에 흩어진 악보 종이 6장 (매 판 시작 시 랜덤 3장이 진짜 악보 조각 1, 2, 3!)
+                Vector3[] paperSpots = new Vector3[]
+                {
+                    new Vector3(-5.2f,  1.8f, 0f),  // 왼쪽 창가 아래
+                    new Vector3(-5.0f, -3.5f, 0f),  // 좌측 하단 구석
+                    new Vector3(-1.4f, -4.4f, 0f),  // 소파 아래쪽 마루
+                    new Vector3( 4.2f, -4.3f, 0f),  // 현관 왼쪽 마루
+                    new Vector3( 6.8f, -1.2f, 0f),  // 우측 마루
+                    new Vector3( 6.2f,  1.8f, 0f)   // 오른쪽 책장 앞
+                };
+
+                for (int i = 0; i < paperSpots.Length; i++)
+                {
+                    CreateClueObject(
+                        clueParent.transform,
+                        $"SheetPaper_{i + 1:00}",
+                        paperSpots[i],
+                        $"{prefix}FRAG_{(i % 3) + 1:00}",
+                        "악보 종이",
+                        "거실에 흩어져 있던 낡은 악보 종이입니다.",
+                        Color.white,
+                        sheetItemSpr
+                    );
+                }
+            }
+            else
+            {
+                string boardPath = stageNum == 2 ? $"{SpriteFolder}/Spr_Board_Letter.png" : $"{SpriteFolder}/Spr_Board_MemoryTablet.png";
+                Sprite boardSprite = AssetDatabase.LoadAssetAtPath<Sprite>(boardPath);
+                if (boardSprite != null)
+                {
+                    GameObject boardObj = new GameObject("CenterPuzzleBoard");
+                    boardObj.transform.SetParent(stageRoot.transform, false);
+                    boardObj.transform.position = new Vector3(1.2f, 0.25f, 0f);
+                    SpriteRenderer bSr = boardObj.AddComponent<SpriteRenderer>();
+                    bSr.sprite = boardSprite;
+                    bSr.sortingOrder = -6;
+                    FitSpriteToWorldSize(boardObj.transform, boardSprite, 9.0f, 2.6f);
+                }
+
+                GameObject slotsRoot = new GameObject("BackgroundPuzzleSlots");
+                slotsRoot.transform.SetParent(stageRoot.transform, false);
+
+                string s1Name = stageNum == 2 ? "빈 편지 1" : "빈 기억 1";
+                string s2Name = stageNum == 2 ? "빈 편지 2" : "빈 기억 2";
+                string s3Name = stageNum == 2 ? "빈 편지 3" : "빈 기억 3";
+
+                CreateRichBlankSlot(slotsRoot.transform, "BlankSlot_01", new Vector3(-1.65f, 0.25f, 0f), prefix + "SLOT_01", s1Name, $"[{s1Name}]", prefix + "FRAG_01", voidSlotSprite, restoredLeftSprite, null);
+                CreateRichBlankSlot(slotsRoot.transform, "BlankSlot_02", new Vector3(1.2f, 0.25f, 0f), prefix + "SLOT_02", s2Name, $"[{s2Name}]", prefix + "FRAG_02", voidSlotSprite, restoredCenterSprite, null);
+                CreateRichBlankSlot(slotsRoot.transform, "BlankSlot_03", new Vector3(4.05f, 0.25f, 0f), prefix + "SLOT_03", s3Name, $"[{s3Name}]", prefix + "FRAG_03", voidSlotSprite, restoredRightSprite, null);
+
+                CreateClueObject(clueParent.transform, "Item_MemoryFragment_1", new Vector3(-4.8f, -3.5f, 0f), prefix + "FRAG_01", "기억조각 1", $"{s1Name}에 맞는 첫 번째 조각입니다.", new Color(1.0f, 0.86f, 0.32f, 1.0f), puzzlePieceSprite);
+                CreateClueObject(clueParent.transform, "Item_MemoryFragment_2", new Vector3(7.0f, -2.6f, 0f), prefix + "FRAG_02", "기억조각 2", $"{s2Name}에 맞는 두 번째 조각입니다.", new Color(0.45f, 0.98f, 0.65f, 1.0f), puzzlePieceSprite);
+                CreateClueObject(clueParent.transform, "Item_MemoryFragment_3", new Vector3(1.2f, -4.8f, 0f), prefix + "FRAG_03", "기억조각 3", $"{s3Name}에 맞는 세 번째 조각입니다.", new Color(1.0f, 0.55f, 0.88f, 1.0f), puzzlePieceSprite);
+            }
 
             // 8. 수리점 귀환 포털
             CreatePortalObject(

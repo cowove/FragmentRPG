@@ -157,6 +157,28 @@ namespace FragmentRPG
             return true;
         }
 
+        /// <summary>
+        /// Ep.1 탁자 위 악보 퍼즐 팝업에서 3마디를 모두 맞췄을 때 Stage 1 배경/악보 복원 완료를 기록합니다.
+        /// </summary>
+        public void CompleteStageMusicSheetBoard(int stg, int filledCount)
+        {
+            if (stg < 1 || stg > 3) return;
+            stageFilledSlots[stg] = Mathf.Clamp(filledCount, 0, TotalBlankSlots);
+
+            if (stageFilledSlots[stg] >= TotalBlankSlots && !stageMapCompleted[stg])
+            {
+                stageMapCompleted[stg] = true;
+                if (StorySaveManager.Instance != null)
+                {
+                    StorySaveManager.Instance.MarkPuzzleSolved($"PUZ_EP{stg}_MAP_RESTORE");
+                    StorySaveManager.Instance.SaveGame();
+                }
+
+                OnStageMemoryMapCompleted?.Invoke(stg);
+                OnMemoryMapCompleted?.Invoke();
+            }
+        }
+
         public void ResetMapPuzzleState()
         {
             for (int i = 1; i <= 3; i++)

@@ -57,6 +57,10 @@ namespace FragmentRPG
         private string selectedStatementId = "";
         private string selectedEvidenceId = "";
 
+        // Ep.1 탁자 위 악보 퍼즐 팝업 상태 (1마디, 2마디, 3마디 복원 여부 + 현재 선택한 악보 조각)
+        private readonly bool[] ep1MeasureFilled = new bool[3];
+        private string selectedEp1PieceId = "";
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -73,6 +77,7 @@ namespace FragmentRPG
             InteractableObject.OnClueCollected += HandleClueCollected;
             InteractableObject.OnBlankSlotInteracted += HandleBlankSlotInteracted;
             InteractableObject.OnPortalTriggered += HandlePortalTriggered;
+            InteractableObject.OnMusicSheetTableOpened += HandleMusicSheetTableOpened;
         }
 
         private void OnDisable()
@@ -81,6 +86,7 @@ namespace FragmentRPG
             InteractableObject.OnClueCollected -= HandleClueCollected;
             InteractableObject.OnBlankSlotInteracted -= HandleBlankSlotInteracted;
             InteractableObject.OnPortalTriggered -= HandlePortalTriggered;
+            InteractableObject.OnMusicSheetTableOpened -= HandleMusicSheetTableOpened;
         }
 
         private void Start()
@@ -255,11 +261,46 @@ namespace FragmentRPG
         }
 
         /// <summary>
-        /// 중앙 대형 퍼즐 보드(Ep.1 악보 / Ep.2 편지 / Ep.3 기억 석판) 위의 3개 빈칸 위치를 유지합니다.
+        /// Ep.1 집 거실에 흩어진 6장의 악보 종이 중 매 판 랜덤으로 3장에 진짜 악보 조각(1, 2, 3)을 배치하고,
+        /// 나머지 3장은 빈 연습지(꽝)로 설정합니다.
         /// </summary>
         public void RandomizeAllStageBlankSlots()
         {
-            // 대형 보드(악보·편지·석판)의 1/2/3 마디 위에 정확히 정렬되도록 에디터 배치 좌표를 그대로 유지합니다.
+            ep1MeasureFilled[0] = false;
+            ep1MeasureFilled[1] = false;
+            ep1MeasureFilled[2] = false;
+            selectedEp1PieceId = "";
+
+            if (stage1Root == null) return;
+            Transform clueParent = stage1Root.transform.Find("ClueFragments");
+            if (clueParent == null) return;
+
+            List<InteractableObject> papers = new List<InteractableObject>();
+            foreach (Transform child in clueParent)
+            {
+                InteractableObject io = child.GetComponent<InteractableObject>();
+                if (io != null) papers.Add(io);
+            }
+
+            if (papers.Count < 3) return;
+
+            // Fisher-Yates 셔플
+            for (int i = papers.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                InteractableObject tmp = papers[i];
+                papers[i] = papers[j];
+                papers[j] = tmp;
+            }
+
+            papers[0].ConfigureAsSheetPaper(false, "EP1_FRAG_01", "악보 조각 1 (첫 소절 음표)", "거실 바닥에서 1마디에 들어갈 첫 소절 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
+            papers[1].ConfigureAsSheetPaper(false, "EP1_FRAG_02", "악보 조각 2 (중간 멜로디)", "거실에서 2마디에 들어갈 중간 멜로디 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
+            papers[2].ConfigureAsSheetPaper(false, "EP1_FRAG_03", "악보 조각 3 (마지막 화음)", "거실에서 3마디에 들어갈 마지막 화음 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
+
+            for (int i = 3; i < papers.Count; i++)
+            {
+                papers[i].ConfigureAsSheetPaper(true, "", "빈 연습지", "");
+            }
         }
 
         private void RandomizeBlankSlotsInStage(GameObject stageRoot)
@@ -410,7 +451,7 @@ namespace FragmentRPG
                 else if (inStg1)
                 {
                     dialogSpeakerText.text = "[빛바래지 않는 멜로디 — 노신부의 집 거실]";
-                    dialogBodyText.text = "거실 곳곳에서 [음표 조각 1, 2, 3]을 모아, 거실 중앙에 펼쳐진 대형 악보의 가려진 [빈 악보 1, 2, 3]을 완성하세요!\n악보가 완성되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogBodyText.text = "거실 곳곳에 흩어진 [악보 종이]들을 마우스로 클릭(또는 E/Space)해 랜덤으로 숨겨진 [악보 조각 1, 2, 3]을 찾으세요!\n그다음 거실 중앙 커피 테이블의 [탁자 위 악보]를 클릭하면 대형 악보 화면이 열려 조각을 끼워 맞출 수 있습니다.";
                 }
                 else if (inStg2)
                 {
@@ -598,9 +639,189 @@ namespace FragmentRPG
             }
             else if (target.Type == InteractionType.SpacePortal)
             {
-                promptText.text = $"▶ [E / Space] 공간 이동 — '{target.DisplayName}'";
+                promptText.text = $"▶ [클릭 / E / Space] 공간 이동 — '{target.DisplayName}'";
                 promptText.color = new Color(0.55f, 1f, 0.95f, 1f);
             }
+            else if (target.Type == InteractionType.MusicSheetTable)
+            {
+                promptText.text = $"▶ [클릭 / E / Space] '{target.DisplayName}' 열어서 악보 조각 끼워 맞추기";
+                promptText.color = new Color(1f, 0.92f, 0.45f, 1f);
+            }
+        }
+
+        /// <summary>
+        /// Ep.1 거실 커피 테이블의 [탁자 위 악보]를 클릭하거나 E/Space로 열었을 때
+        /// 화면 중앙에 대형 악보 팝업을 띄우고 1·2·3마디에 악보 조각을 끼워 맞추게 합니다.
+        /// </summary>
+        private void HandleMusicSheetTableOpened()
+        {
+            if (slotChoicePanel == null) return;
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayButtonClick();
+
+            slotChoicePanel.SetActive(true);
+            PlayerController player = FindFirstObjectByType<PlayerController>();
+            if (player != null) player.IsMovementLocked = true;
+
+            RebuildEp1MusicSheetModalUI();
+        }
+
+        private void RebuildEp1MusicSheetModalUI()
+        {
+            ClearContainer(slotChoiceButtonContainer);
+            if (slotChoiceButtonContainer == null) return;
+
+            int filledCount = (ep1MeasureFilled[0] ? 1 : 0) + (ep1MeasureFilled[1] ? 1 : 0) + (ep1MeasureFilled[2] ? 1 : 0);
+            if (slotChoiceTitleText != null)
+            {
+                slotChoiceTitleText.text = $"[노신부의 낡은 악보 복원 ({filledCount}/3)]";
+            }
+            if (slotChoiceDescText != null)
+            {
+                slotChoiceDescText.text = "아래에서 보유한 [악보 조각 1, 2, 3]을 선택한 뒤, 악보의 가려진 마디(1·2·3마디)를 클릭해 끼워 넣으세요!";
+            }
+            if (slotChoiceResultText != null)
+            {
+                slotChoiceResultText.text = filledCount >= 3
+                    ? "<color=#55FF88>★ 노신부의 멜로디 악보가 완벽하게 완성되었습니다!</color>"
+                    : string.IsNullOrEmpty(selectedEp1PieceId)
+                        ? "먼저 아래에서 끼워 넣을 악보 조각을 클릭해 선택하세요."
+                        : $"<color=#FFE066>선택됨: {selectedEp1PieceId}</color> — 이제 위 악보의 가려진 마디를 클릭하세요!";
+            }
+
+            // 1. 대형 악보 이미지 + 3개 마디 슬롯 오버레이 행 생성
+            GameObject sheetRow = new GameObject("MusicSheetBoardPreview");
+            sheetRow.transform.SetParent(slotChoiceButtonContainer, false);
+            LayoutElement rowLe = sheetRow.AddComponent<LayoutElement>();
+            rowLe.preferredHeight = 132f;
+            rowLe.flexibleWidth = 1f;
+
+            Image sheetImg = sheetRow.AddComponent<Image>();
+            Sprite boardSpr = Resources.Load<Sprite>("GeneratedSprites/Spr_Board_MusicSheet");
+            if (boardSpr != null)
+            {
+                sheetImg.sprite = boardSpr;
+                sheetImg.preserveAspect = false;
+                sheetImg.color = Color.white;
+            }
+            else
+            {
+                sheetImg.color = new Color(0.95f, 0.90f, 0.76f, 1f);
+            }
+
+            // 3개 마디 클릭 영역 (1마디: 0.03~0.34, 2마디: 0.35~0.66, 3마디: 0.67~0.97)
+            CreateMeasureSlotOverlay(sheetRow.transform, 0, "EP1_FRAG_01", "1마디\n(클릭)", new Vector2(0.03f, 0.12f), new Vector2(0.34f, 0.88f));
+            CreateMeasureSlotOverlay(sheetRow.transform, 1, "EP1_FRAG_02", "2마디\n(클릭)", new Vector2(0.35f, 0.12f), new Vector2(0.66f, 0.88f));
+            CreateMeasureSlotOverlay(sheetRow.transform, 2, "EP1_FRAG_03", "3마디\n(클릭)", new Vector2(0.67f, 0.12f), new Vector2(0.97f, 0.88f));
+
+            // 2. 보유 중인 악보 조각 1, 2, 3 선택 버튼
+            List<string> collected = StorySaveManager.Instance != null
+                ? StorySaveManager.Instance.CurrentSaveData.collectedClueIds
+                : new List<string>();
+
+            CreateEp1PieceSelectButton("EP1_FRAG_01", "♪ 악보 조각 1 (첫 소절 음표)", collected.Contains("EP1_FRAG_01"), ep1MeasureFilled[0]);
+            CreateEp1PieceSelectButton("EP1_FRAG_02", "♫ 악보 조각 2 (중간 멜로디)", collected.Contains("EP1_FRAG_02"), ep1MeasureFilled[1]);
+            CreateEp1PieceSelectButton("EP1_FRAG_03", "♬ 악보 조각 3 (마지막 화음)", collected.Contains("EP1_FRAG_03"), ep1MeasureFilled[2]);
+
+            CreateActionButton(slotChoiceButtonContainer, "✕ 악보 창 닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
+        }
+
+        private void CreateMeasureSlotOverlay(Transform parent, int measureIndex, string requiredFragId, string label, Vector2 aMin, Vector2 aMax)
+        {
+            GameObject slotObj = new GameObject($"MeasureSlot_{measureIndex + 1}");
+            slotObj.transform.SetParent(parent, false);
+            RectTransform rt = slotObj.AddComponent<RectTransform>();
+            rt.anchorMin = aMin;
+            rt.anchorMax = aMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            bool isFilled = ep1MeasureFilled[measureIndex];
+            Image img = slotObj.AddComponent<Image>();
+            img.color = isFilled
+                ? new Color(0.2f, 0.9f, 0.5f, 0.08f) // 복원되면 투명해져서 실제 악보 음표가 선명하게 드러남!
+                : new Color(0.08f, 0.07f, 0.16f, 0.92f);
+
+            Button btn = slotObj.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.interactable = !isFilled;
+            btn.onClick.AddListener(() =>
+            {
+                if (string.IsNullOrEmpty(selectedEp1PieceId))
+                {
+                    if (slotChoiceResultText != null)
+                        slotChoiceResultText.text = "<color=#FF9966>먼저 아래에서 끼워 넣을 악보 조각(1, 2, 3)을 선택해 주세요!</color>";
+                    return;
+                }
+
+                if (string.Equals(selectedEp1PieceId, requiredFragId, StringComparison.Ordinal))
+                {
+                    ep1MeasureFilled[measureIndex] = true;
+                    selectedEp1PieceId = "";
+                    if (SoundManager.Instance != null) SoundManager.Instance.PlaySlotRestored();
+
+                    int count = (ep1MeasureFilled[0] ? 1 : 0) + (ep1MeasureFilled[1] ? 1 : 0) + (ep1MeasureFilled[2] ? 1 : 0);
+                    if (PuzzleManager.Instance != null)
+                    {
+                        PuzzleManager.Instance.CompleteStageMusicSheetBoard(1, count);
+                    }
+                    RefreshHUD();
+                    RebuildEp1MusicSheetModalUI();
+                }
+                else
+                {
+                    if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleFail();
+                    if (slotChoiceResultText != null)
+                        slotChoiceResultText.text = $"<color=#FF6666>✕ 이 마디({measureIndex + 1}마디)에는 다른 음표 조각이 들어갑니다! 다시 맞춰 보세요.</color>";
+                }
+            });
+
+            if (!isFilled)
+            {
+                GameObject txtObj = new GameObject("Text");
+                txtObj.transform.SetParent(slotObj.transform, false);
+                RectTransform trt = txtObj.AddComponent<RectTransform>();
+                trt.anchorMin = Vector2.zero;
+                trt.anchorMax = Vector2.one;
+                trt.offsetMin = Vector2.zero;
+                trt.offsetMax = Vector2.zero;
+
+                Text txt = txtObj.AddComponent<Text>();
+                txt.font = headerTitleText != null && headerTitleText.font != null
+                    ? headerTitleText.font
+                    : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                txt.text = label;
+                txt.fontSize = 15;
+                txt.alignment = TextAnchor.MiddleCenter;
+                txt.color = new Color(1f, 0.88f, 0.45f, 1f);
+            }
+        }
+
+        private void CreateEp1PieceSelectButton(string fragId, string label, bool isCollected, bool isAlreadyPlaced)
+        {
+            if (isAlreadyPlaced)
+            {
+                CreateActionButton(slotChoiceButtonContainer, $"✔ {label} — 복원 완료!", () => { }, new Color(0.18f, 0.48f, 0.34f, 0.9f));
+                return;
+            }
+            if (!isCollected)
+            {
+                CreateActionButton(slotChoiceButtonContainer, $"[미발견] {label} — 거실 곳곳의 악보 종이를 클릭해 찾으세요", () =>
+                {
+                    if (slotChoiceResultText != null)
+                        slotChoiceResultText.text = $"<color=#FF8888>아직 '{label}'을 찾지 못했습니다! 거실 바닥의 악보 종이들을 조사해 보세요.</color>";
+                }, new Color(0.22f, 0.24f, 0.28f, 0.85f));
+                return;
+            }
+
+            bool isSelected = string.Equals(selectedEp1PieceId, fragId, StringComparison.Ordinal);
+            Color col = isSelected ? new Color(0.75f, 0.56f, 0.16f, 1f) : new Color(0.20f, 0.42f, 0.62f, 0.95f);
+            string btnText = isSelected ? $"▶ [선택됨] {label} — 위 악보의 마디를 클릭하세요!" : $"{label} 선택하기";
+            CreateActionButton(slotChoiceButtonContainer, btnText, () =>
+            {
+                if (SoundManager.Instance != null) SoundManager.Instance.PlayButtonClick();
+                selectedEp1PieceId = fragId;
+                RebuildEp1MusicSheetModalUI();
+            }, col);
         }
 
         private void HandleClueCollected(string clueId, string title, string description)

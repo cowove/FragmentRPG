@@ -5,11 +5,12 @@ namespace FragmentRPG
 {
     public enum InteractionType
     {
-        NPCDialog,      // NPC / 과거의 기억 대사 출력
-        ClueFragment,   // 기억조각(1, 2, 3) 아이템 수집
-        PuzzleTrigger,  // 최종 기억 수리 제단 (순서 맞추기 -> 잘못된 기억 찾기 연속 퍼즐 호출)
-        MapBlankSlot,   // 배경의 비어진 퍼즐 빈칸 (기억조각 1, 2, 3을 끼워 넣어 맵을 완성하는 슬롯)
-        SpacePortal     // 거점(기억 수리점) <-> 기억 공간(퍼즐맵) 이동 포털
+        NPCDialog,       // NPC / 과거의 기억 대사 출력
+        ClueFragment,    // 기억조각 / 악보 조각 수집
+        PuzzleTrigger,   // 최종 기억 수리 제단 (순서 맞추기 -> 잘못된 기억 찾기 연속 퍼즐 호출)
+        MapBlankSlot,    // 배경의 비어진 퍼즐 빈칸
+        SpacePortal,     // 거점(기억 수리점) <-> 기억 공간 이동 포털
+        MusicSheetTable  // Ep.1 탁자 위 악보 (클릭/상호작용 시 대형 악보 끼워맞추기 팝업 호출)
     }
 
     /// <summary>
@@ -23,6 +24,7 @@ namespace FragmentRPG
         public static event Action<string, string, string> OnClueCollected;
         public static event Action<InteractableObject> OnBlankSlotInteracted;
         public static event Action<string> OnPortalTriggered;
+        public static event Action OnMusicSheetTableOpened;
 
         [Header("Interactable Info")]
         [SerializeField] private string objectId = "OBJ_001";
@@ -41,12 +43,13 @@ namespace FragmentRPG
         [SerializeField] private string[] clearedDialogLines = new string[0];
         private int currentDialogIndex = 0;
 
-        [Header("Clue Fragment Settings (기억조각 1, 2, 3)")]
+        [Header("Clue Fragment Settings (기억조각 / 악보 종이)")]
         [SerializeField] private string clueId = "FRAG_01";
         [SerializeField] private string clueTitle = "기억조각 1";
         [TextArea(2, 4)]
         [SerializeField] private string clueDescription = "비어진 배경의 왼쪽 공간을 채울 수 있는 첫 번째 기억조각.";
         [SerializeField] private bool deactivateOnCollect = true;
+        [SerializeField] private bool isDecoyPaper = false;
 
         [Header("Map Blank Slot Settings (배경의 비어진 퍼즐 칸)")]
         [SerializeField] private string slotId = "SLOT_BG_01";
@@ -83,7 +86,31 @@ namespace FragmentRPG
             displayName = title;
             clueTitle = title;
             clueDescription = description;
+            isDecoyPaper = false;
             interactionType = InteractionType.ClueFragment;
+            canInteract = true;
+        }
+
+        /// <summary>
+        /// Ep.1 흩어진 악보 종이를 랜덤으로 '진짜 악보 조각(1~3)' 또는 '빈 연습지(꽝)'으로 설정합니다.
+        /// </summary>
+        public void ConfigureAsSheetPaper(bool isDecoy, string targetClueId, string targetTitle, string targetDesc)
+        {
+            isDecoyPaper = isDecoy;
+            clueId = targetClueId;
+            clueTitle = targetTitle;
+            clueDescription = targetDesc;
+            displayName = "악보 종이";
+            interactionType = InteractionType.ClueFragment;
+            canInteract = true;
+            gameObject.SetActive(true);
+        }
+
+        public void SetupMusicSheetTable(string id, string tableName)
+        {
+            objectId = id;
+            displayName = tableName;
+            interactionType = InteractionType.MusicSheetTable;
             canInteract = true;
         }
 
@@ -244,6 +271,19 @@ namespace FragmentRPG
             currentDialogIndex = 0;
         }
 
+        /// <summary>
+        /// 마우스 직접 클릭으로도 악보 종이 줍기, 탁자 위 악보 열기, NPC 대화 등을 실행할 수 있습니다.
+        /// </summary>
+        private void OnMouseDown()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null &&
+                UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+            Interact();
+        }
+
         public void Interact()
         {
             if (!canInteract) return;
@@ -268,6 +308,10 @@ namespace FragmentRPG
 
                 case InteractionType.SpacePortal:
                     TriggerSpacePortal();
+                    break;
+
+                case InteractionType.MusicSheetTable:
+                    OnMusicSheetTableOpened?.Invoke();
                     break;
             }
         }
@@ -302,6 +346,15 @@ namespace FragmentRPG
 
         private void CollectClueFragment()
         {
+            if (isDecoyPaper)
+            {
+                Debug.Log("[악보 종이 조사] 빈 연습지입니다.");
+                OnDialogPrinted?.Invoke("악보 종이 조사", "빛이 바래 음표가 지워진 빈 연습지다... 방 안의 다른 악보 종이를 클릭해 찾아보자.", 1, 1);
+                canInteract = false;
+                if (deactivateOnCollect) gameObject.SetActive(false);
+                return;
+            }
+
             Debug.Log($"[기억조각 획득] '{clueTitle}' ({clueId}) 수집 완료! — {clueDescription}");
 
             if (StorySaveManager.Instance != null)
