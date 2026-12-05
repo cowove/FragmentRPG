@@ -57,6 +57,67 @@ namespace FragmentRPG.EditorTools
             });
         }
 
+        [MenuItem("Fragment RPG/3. 시현용 게임(.exe) 빌드", false, 3)]
+        public static void BuildWindowsDemoFromMenu()
+        {
+            BuildWindowsDemoInternal(true);
+        }
+
+        public static void BuildWindowsDemoBatch()
+        {
+            BuildWindowsDemoInternal(false);
+        }
+
+        private static void BuildWindowsDemoInternal(bool revealInFinder)
+        {
+            // 최신 씬/UI를 먼저 자동 생성 및 저장
+            BuildDefaultRoomSceneInternal();
+            UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
+            AssetDatabase.SaveAssets();
+
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string buildDir = Path.Combine(projectRoot, "Builds", "FragmentRPG_Demo");
+            if (!Directory.Exists(buildDir))
+            {
+                Directory.CreateDirectory(buildDir);
+            }
+            string exePath = Path.Combine(buildDir, "FragmentRPG.exe");
+
+            PlayerSettings.productName = "FragmentRPG";
+            PlayerSettings.companyName = "Team ReCall";
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.runInBackground = true;
+
+            BuildPlayerOptions opts = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/Scenes/SampleScene.unity" },
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            };
+
+            UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(opts);
+            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                Debug.Log($"[FragmentRPG] Windows 시현용 빌드 성공: {exePath} ({report.summary.totalSize / (1024 * 1024)} MB)");
+                if (revealInFinder)
+                {
+                    EditorUtility.RevealInFinder(exePath);
+                }
+            }
+            else
+            {
+                Debug.LogError($"[FragmentRPG] 빌드 실패: {report.summary.result}");
+                if (!revealInFinder)
+                {
+                    EditorApplication.Exit(1);
+                }
+            }
+        }
+
         private static void BuildDefaultRoomSceneInternal()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -1064,8 +1125,9 @@ namespace FragmentRPG.EditorTools
             Text subTxt = CreateUIText(titleCard.transform, "TitleSub", "기억을 수리하는 공방", defaultFont, 18, TextAnchor.MiddleCenter, new Color(0.94f, 0.88f, 0.76f, 1f), new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.38f), Vector2.zero, Vector2.zero);
             AddTextShadow(subTxt);
 
-            CreateStyledButton(titlePanel.transform, "Btn_StartNewGame", "새로 시작하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.35f), new Vector2(0.62f, 0.44f), new Color(0.20f, 0.44f, 0.34f, 1f), uiMgr.StartNewGameFromTitle);
-            CreateStyledButton(titlePanel.transform, "Btn_ContinueGame", "이어하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.23f), new Vector2(0.62f, 0.32f), new Color(0.22f, 0.32f, 0.48f, 1f), uiMgr.ContinueGameFromTitle);
+            CreateStyledButton(titlePanel.transform, "Btn_StartNewGame", "새로 시작하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.36f), new Vector2(0.62f, 0.44f), new Color(0.20f, 0.44f, 0.34f, 1f), uiMgr.StartNewGameFromTitle);
+            CreateStyledButton(titlePanel.transform, "Btn_ContinueGame", "이어하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.26f), new Vector2(0.62f, 0.34f), new Color(0.22f, 0.32f, 0.48f, 1f), uiMgr.ContinueGameFromTitle);
+            CreateStyledButton(titlePanel.transform, "Btn_QuitGame", "게임 종료", defaultFont, 15, uiButtonSprite, new Vector2(0.38f, 0.16f), new Vector2(0.62f, 0.24f), new Color(0.42f, 0.22f, 0.22f, 1f), uiMgr.QuitGame);
 
             GameObject ctrlPill = CreateFramedPanel(titlePanel.transform, "TitleControlsBar", uiFrameSprite, new Vector2(0.26f, 0.06f), new Vector2(0.74f, 0.13f), Vector2.zero, Vector2.zero);
             Text ctrlTxt = CreateUIText(ctrlPill.transform, "TitleControls", "이동  WASD / 방향키     상호작용  E / Space / 클릭", defaultFont, 13, TextAnchor.MiddleCenter, new Color(0.88f, 0.82f, 0.72f, 1f), Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-12f, 0f));

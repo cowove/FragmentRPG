@@ -184,6 +184,16 @@ namespace FragmentRPG
             });
         }
 
+        public void QuitGame()
+        {
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayButtonClick();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void FadeAndExecute(Action midAction)
         {
             if (fadeOverlayImage == null)
