@@ -54,6 +54,7 @@ namespace FragmentRPG
         private Coroutine fadeCoroutine;
 
         private readonly List<string> submittedOrderList = new List<string>();
+        private readonly List<string> submittedOrderLabels = new List<string>();
         private string selectedStatementId = "";
         private string selectedEvidenceId = "";
 
@@ -293,9 +294,9 @@ namespace FragmentRPG
                 papers[j] = tmp;
             }
 
-            papers[0].ConfigureAsSheetPaper(false, "EP1_FRAG_01", "악보 조각 1 (첫 소절 음표)", "거실 바닥에서 1마디에 들어갈 첫 소절 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
-            papers[1].ConfigureAsSheetPaper(false, "EP1_FRAG_02", "악보 조각 2 (중간 멜로디)", "거실에서 2마디에 들어갈 중간 멜로디 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
-            papers[2].ConfigureAsSheetPaper(false, "EP1_FRAG_03", "악보 조각 3 (마지막 화음)", "거실에서 3마디에 들어갈 마지막 화음 악보 조각을 찾았습니다! 탁자 위 악보를 클릭해 끼워 넣으세요.");
+            papers[0].ConfigureAsSheetPaper(false, "EP1_FRAG_01", "악보조각 1", "거실에서 악보조각 1을 찾았습니다. 탁자 위 악보를 클릭해 끼워 맞추세요.");
+            papers[1].ConfigureAsSheetPaper(false, "EP1_FRAG_02", "악보조각 2", "거실에서 악보조각 2를 찾았습니다. 탁자 위 악보를 클릭해 끼워 맞추세요.");
+            papers[2].ConfigureAsSheetPaper(false, "EP1_FRAG_03", "악보조각 3", "거실에서 악보조각 3을 찾았습니다. 탁자 위 악보를 클릭해 끼워 맞추세요.");
 
             for (int i = 3; i < papers.Count; i++)
             {
@@ -450,8 +451,8 @@ namespace FragmentRPG
                 }
                 else if (inStg1)
                 {
-                    dialogSpeakerText.text = "[빛바래지 않는 멜로디 — 노신부의 집 거실]";
-                    dialogBodyText.text = "거실 곳곳에 흩어진 [악보 종이]들을 마우스로 클릭(또는 E/Space)해 랜덤으로 숨겨진 [악보 조각 1, 2, 3]을 찾으세요!\n그다음 거실 중앙 커피 테이블의 [탁자 위 악보]를 클릭하면 대형 악보 화면이 열려 조각을 끼워 맞출 수 있습니다.";
+                    dialogSpeakerText.text = "노신부의 집 거실";
+                    dialogBodyText.text = "거실 곳곳에 흩어진 악보 종이를 눌러 숨겨진 악보조각 3개를 찾아보세요.\n조각을 모은 뒤 탁자 위 악보를 클릭하면 조각을 끼워 맞출 수 있습니다.";
                 }
                 else if (inStg2)
                 {
@@ -548,15 +549,23 @@ namespace FragmentRPG
             {
                 if (inShop)
                 {
-                    headerTitleText.text = "[거점: 기억 수리점 공방] 손님과 대화하거나 작업대 포털(Ep.1 / Ep.2 / Ep.3)로 입장하세요!";
+                    headerTitleText.text = "기억 수리점 공방 - 손님과 대화하거나 작업대로 입장하세요.";
+                }
+                else if (stg == 1)
+                {
+                    headerTitleText.text = allCleared
+                        ? "노신부의 기억 수리가 완료되었습니다. 수리점으로 돌아가 보세요."
+                        : mapDone
+                            ? "악보가 완성되었습니다. 위쪽의 과거 기억을 확인한 뒤 기억 수리 제단을 조사하세요."
+                            : $"거실 곳곳에서 악보조각을 찾아 탁자 위 악보를 완성하세요 ({filled}/{total})";
                 }
                 else
                 {
                     headerTitleText.text = allCleared
-                        ? $"★ [{stageTitle} — 모든 기억 수리 완료!] 귀환 포털로 수리점 공방에 복귀하세요!"
+                        ? $"{stageTitle} - 기억 수리가 완료되었습니다. 수리점으로 돌아가 보세요."
                         : mapDone
-                            ? $"★ [{stageTitle} — 배경 복원 완료!] 맵 위쪽의 과거 기억 3곳을 본 뒤 [기억 수리 제단]을 조사하세요!"
-                            : $"[{stageTitle}] 맵을 탐색해 기억조각 1, 2, 3을 모아 비어진 배경({filled}/{total})을 복원하세요!";
+                            ? $"{stageTitle} - 위쪽의 과거 기억을 확인한 뒤 기억 수리 제단을 조사하세요."
+                            : $"{stageTitle} - 기억조각을 모아 빈 배경을 복원하세요 ({filled}/{total})";
                 }
             }
 
@@ -610,41 +619,50 @@ namespace FragmentRPG
             if (target == null)
             {
                 bool inShop = currentSpaceId == SpaceRepairShop;
-                promptText.text = inShop
-                    ? "WASD / 방향키로 대공방을 이동하며 의뢰인(NPC) 또는 작업대 위 포털(회중시계/캔버스/태엽코어)에서 [E / Space]를 누르세요."
-                    : "넓어진 맵을 돌아다니며 [기억조각 1~3], [비어진 배경 1~3], [과거의 기억 환영], [기억 수리 제단]에서 [E / Space]를 누르세요.";
+                if (inShop)
+                {
+                    promptText.text = "이동해서 손님과 대화하거나 작업대로 입장하세요.";
+                }
+                else if (currentSpaceId == SpaceStage1)
+                {
+                    promptText.text = "거실을 돌아다니며 악보 종이와 탁자 위 악보를 조사해 보세요.";
+                }
+                else
+                {
+                    promptText.text = "맵을 돌아다니며 기억조각과 빈 배경을 조사해 보세요.";
+                }
                 promptText.color = new Color(0.85f, 0.9f, 1f, 1f);
                 return;
             }
 
             if (target.Type == InteractionType.ClueFragment)
             {
-                promptText.text = $"▶ [E / Space] '{target.DisplayName}' 줍기";
+                promptText.text = $"{target.DisplayName} 조사하기";
                 promptText.color = new Color(1f, 0.92f, 0.35f, 1f);
             }
             else if (target.Type == InteractionType.MapBlankSlot)
             {
-                promptText.text = $"▶ [E / Space] '{target.DisplayName}'에 기억조각 끼워 넣기";
+                promptText.text = $"{target.DisplayName} 복원하기";
                 promptText.color = new Color(0.45f, 0.95f, 1f, 1f);
             }
             else if (target.Type == InteractionType.NPCDialog)
             {
-                promptText.text = $"▶ [E / Space] 대화 / 기억 확인 — '{target.DisplayName}'";
+                promptText.text = $"{target.DisplayName} 대화하기";
                 promptText.color = new Color(0.65f, 1f, 0.75f, 1f);
             }
             else if (target.Type == InteractionType.PuzzleTrigger)
             {
-                promptText.text = $"▶ [E / Space] 최종 기억 수리 시작 — '{target.DisplayName}'";
+                promptText.text = $"{target.DisplayName} 조사하기";
                 promptText.color = new Color(1f, 0.75f, 0.95f, 1f);
             }
             else if (target.Type == InteractionType.SpacePortal)
             {
-                promptText.text = $"▶ [클릭 / E / Space] 공간 이동 — '{target.DisplayName}'";
+                promptText.text = $"{target.DisplayName} 이동하기";
                 promptText.color = new Color(0.55f, 1f, 0.95f, 1f);
             }
             else if (target.Type == InteractionType.MusicSheetTable)
             {
-                promptText.text = $"▶ [클릭 / E / Space] '{target.DisplayName}' 열어서 악보 조각 끼워 맞추기";
+                promptText.text = $"{target.DisplayName} 열기";
                 promptText.color = new Color(1f, 0.92f, 0.45f, 1f);
             }
         }
@@ -673,19 +691,23 @@ namespace FragmentRPG
             int filledCount = (ep1MeasureFilled[0] ? 1 : 0) + (ep1MeasureFilled[1] ? 1 : 0) + (ep1MeasureFilled[2] ? 1 : 0);
             if (slotChoiceTitleText != null)
             {
-                slotChoiceTitleText.text = $"[노신부의 낡은 악보 복원 ({filledCount}/3)]";
+                slotChoiceTitleText.text = $"노신부의 낡은 악보 ({filledCount}/3)";
             }
             if (slotChoiceDescText != null)
             {
-                slotChoiceDescText.text = "아래에서 보유한 [악보 조각 1, 2, 3]을 선택한 뒤, 악보의 가려진 마디(1·2·3마디)를 클릭해 끼워 넣으세요!";
+                slotChoiceDescText.text = "아래에 보유한 악보조각을 선택한 뒤 악보의 가려진곳을 끼워 맞추세요.";
             }
             if (slotChoiceResultText != null)
             {
+                string selectedLabel = selectedEp1PieceId == "EP1_FRAG_01" ? "악보조각 1"
+                    : selectedEp1PieceId == "EP1_FRAG_02" ? "악보조각 2"
+                    : selectedEp1PieceId == "EP1_FRAG_03" ? "악보조각 3" : "";
+
                 slotChoiceResultText.text = filledCount >= 3
-                    ? "<color=#55FF88>★ 노신부의 멜로디 악보가 완벽하게 완성되었습니다!</color>"
-                    : string.IsNullOrEmpty(selectedEp1PieceId)
-                        ? "먼저 아래에서 끼워 넣을 악보 조각을 클릭해 선택하세요."
-                        : $"<color=#FFE066>선택됨: {selectedEp1PieceId}</color> — 이제 위 악보의 가려진 마디를 클릭하세요!";
+                    ? "<color=#55FF88>노신부의 멜로디 악보가 완성되었습니다.</color>"
+                    : string.IsNullOrEmpty(selectedLabel)
+                        ? "아래에서 끼워 넣을 악보조각을 선택하세요."
+                        : $"<color=#FFE066>{selectedLabel} 선택됨</color> 위 악보의 가려진 곳을 클릭하세요.";
             }
 
             // 1. 대형 악보 이미지 + 3개 마디 슬롯 오버레이 행 생성
@@ -709,20 +731,20 @@ namespace FragmentRPG
             }
 
             // 3개 마디 클릭 영역 (1마디: 0.03~0.34, 2마디: 0.35~0.66, 3마디: 0.67~0.97)
-            CreateMeasureSlotOverlay(sheetRow.transform, 0, "EP1_FRAG_01", "1마디\n(클릭)", new Vector2(0.03f, 0.12f), new Vector2(0.34f, 0.88f));
-            CreateMeasureSlotOverlay(sheetRow.transform, 1, "EP1_FRAG_02", "2마디\n(클릭)", new Vector2(0.35f, 0.12f), new Vector2(0.66f, 0.88f));
-            CreateMeasureSlotOverlay(sheetRow.transform, 2, "EP1_FRAG_03", "3마디\n(클릭)", new Vector2(0.67f, 0.12f), new Vector2(0.97f, 0.88f));
+            CreateMeasureSlotOverlay(sheetRow.transform, 0, "EP1_FRAG_01", "1마디", new Vector2(0.03f, 0.12f), new Vector2(0.34f, 0.88f));
+            CreateMeasureSlotOverlay(sheetRow.transform, 1, "EP1_FRAG_02", "2마디", new Vector2(0.35f, 0.12f), new Vector2(0.66f, 0.88f));
+            CreateMeasureSlotOverlay(sheetRow.transform, 2, "EP1_FRAG_03", "3마디", new Vector2(0.67f, 0.12f), new Vector2(0.97f, 0.88f));
 
             // 2. 보유 중인 악보 조각 1, 2, 3 선택 버튼
             List<string> collected = StorySaveManager.Instance != null
                 ? StorySaveManager.Instance.CurrentSaveData.collectedClueIds
                 : new List<string>();
 
-            CreateEp1PieceSelectButton("EP1_FRAG_01", "♪ 악보 조각 1 (첫 소절 음표)", collected.Contains("EP1_FRAG_01"), ep1MeasureFilled[0]);
-            CreateEp1PieceSelectButton("EP1_FRAG_02", "♫ 악보 조각 2 (중간 멜로디)", collected.Contains("EP1_FRAG_02"), ep1MeasureFilled[1]);
-            CreateEp1PieceSelectButton("EP1_FRAG_03", "♬ 악보 조각 3 (마지막 화음)", collected.Contains("EP1_FRAG_03"), ep1MeasureFilled[2]);
+            CreateEp1PieceSelectButton("EP1_FRAG_01", "악보조각 1", collected.Contains("EP1_FRAG_01"), ep1MeasureFilled[0]);
+            CreateEp1PieceSelectButton("EP1_FRAG_02", "악보조각 2", collected.Contains("EP1_FRAG_02"), ep1MeasureFilled[1]);
+            CreateEp1PieceSelectButton("EP1_FRAG_03", "악보조각 3", collected.Contains("EP1_FRAG_03"), ep1MeasureFilled[2]);
 
-            CreateActionButton(slotChoiceButtonContainer, "✕ 악보 창 닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
+            CreateActionButton(slotChoiceButtonContainer, "닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
         }
 
         private void CreateMeasureSlotOverlay(Transform parent, int measureIndex, string requiredFragId, string label, Vector2 aMin, Vector2 aMax)
@@ -749,7 +771,7 @@ namespace FragmentRPG
                 if (string.IsNullOrEmpty(selectedEp1PieceId))
                 {
                     if (slotChoiceResultText != null)
-                        slotChoiceResultText.text = "<color=#FF9966>먼저 아래에서 끼워 넣을 악보 조각(1, 2, 3)을 선택해 주세요!</color>";
+                        slotChoiceResultText.text = "<color=#FF9966>먼저 아래에서 끼워 넣을 악보조각을 선택해 주세요.</color>";
                     return;
                 }
 
@@ -771,7 +793,7 @@ namespace FragmentRPG
                 {
                     if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleFail();
                     if (slotChoiceResultText != null)
-                        slotChoiceResultText.text = $"<color=#FF6666>✕ 이 마디({measureIndex + 1}마디)에는 다른 음표 조각이 들어갑니다! 다시 맞춰 보세요.</color>";
+                        slotChoiceResultText.text = $"<color=#FF6666>{measureIndex + 1}마디에는 다른 조각이 들어갑니다. 다시 맞춰 보세요.</color>";
                 }
             });
 
@@ -800,22 +822,22 @@ namespace FragmentRPG
         {
             if (isAlreadyPlaced)
             {
-                CreateActionButton(slotChoiceButtonContainer, $"✔ {label} — 복원 완료!", () => { }, new Color(0.18f, 0.48f, 0.34f, 0.9f));
+                CreateActionButton(slotChoiceButtonContainer, $"{label} 완료", () => { }, new Color(0.18f, 0.48f, 0.34f, 0.9f));
                 return;
             }
             if (!isCollected)
             {
-                CreateActionButton(slotChoiceButtonContainer, $"[미발견] {label} — 거실 곳곳의 악보 종이를 클릭해 찾으세요", () =>
+                CreateActionButton(slotChoiceButtonContainer, $"{label} 미발견", () =>
                 {
                     if (slotChoiceResultText != null)
-                        slotChoiceResultText.text = $"<color=#FF8888>아직 '{label}'을 찾지 못했습니다! 거실 바닥의 악보 종이들을 조사해 보세요.</color>";
+                        slotChoiceResultText.text = $"<color=#FF8888>아직 {label}을 찾지 못했습니다. 거실의 악보 종이들을 조사해 보세요.</color>";
                 }, new Color(0.22f, 0.24f, 0.28f, 0.85f));
                 return;
             }
 
             bool isSelected = string.Equals(selectedEp1PieceId, fragId, StringComparison.Ordinal);
             Color col = isSelected ? new Color(0.75f, 0.56f, 0.16f, 1f) : new Color(0.20f, 0.42f, 0.62f, 0.95f);
-            string btnText = isSelected ? $"▶ [선택됨] {label} — 위 악보의 마디를 클릭하세요!" : $"{label} 선택하기";
+            string btnText = isSelected ? $"{label} 선택됨" : label;
             CreateActionButton(slotChoiceButtonContainer, btnText, () =>
             {
                 if (SoundManager.Instance != null) SoundManager.Instance.PlayButtonClick();
@@ -827,7 +849,14 @@ namespace FragmentRPG
         private void HandleClueCollected(string clueId, string title, string description)
         {
             if (SoundManager.Instance != null) SoundManager.Instance.PlayCluePickup();
-            ShowDialogWithTypewriter($"아이템 획득: {title}", $"{description}\n(비어진 배경 칸으로 가서 [E / Space]를 눌러 끼워 넣으세요!)");
+            if (!string.IsNullOrEmpty(clueId) && clueId.StartsWith("EP1_", StringComparison.Ordinal))
+            {
+                ShowDialogWithTypewriter($"{title} 획득", description);
+            }
+            else
+            {
+                ShowDialogWithTypewriter($"{title} 획득", $"{description}\n빈 배경 칸에 끼워 넣어 보세요.");
+            }
             RefreshHUD();
         }
 
@@ -935,11 +964,20 @@ namespace FragmentRPG
 
             if (SoundManager.Instance != null) SoundManager.Instance.PlayPuzzleSuccess();
 
-            // ShowDialogWithTypewriter를 통해 이전 타이핑 코루틴을 깔끔하게 중단하고 새 안내 문구 출력
-            ShowDialogWithTypewriter(
-                $"★ [Ep.{stageNum} 퍼즐 ③ 배경 복원 완료] 과거의 기억이 나타났습니다!",
-                "비어 있던 배경 3곳이 모두 온전하게 복원되었습니다!\n맵 위쪽의 [과거의 기억 환영 3곳]을 확인한 뒤, [기억 수리 제단]에서 ① 기억 순서 맞추기와 ② 잘못된 기억 찾기를 완료하세요!"
-            );
+            if (stageNum == 1)
+            {
+                ShowDialogWithTypewriter(
+                    "악보 완성",
+                    "노신부의 악보가 모두 완성되었습니다.\n위쪽의 과거 기억 3곳을 확인한 뒤 기억 수리 제단을 조사해 보세요."
+                );
+            }
+            else
+            {
+                ShowDialogWithTypewriter(
+                    "기억 공간 복원 완료",
+                    "비어 있던 공간이 모두 복원되었습니다.\n위쪽의 과거 기억 3곳을 확인한 뒤 기억 수리 제단을 조사해 보세요."
+                );
+            }
 
             RefreshHUD();
         }
@@ -970,50 +1008,52 @@ namespace FragmentRPG
         private void BuildChronologicalOrderStageUI(int stg)
         {
             submittedOrderList.Clear();
+            submittedOrderLabels.Clear();
             ClearContainer(slotChoiceButtonContainer);
 
             if (slotChoiceTitleText != null)
             {
-                slotChoiceTitleText.text = $"[Ep.{stg} 최종 수리 1/2단계 — ① 기억 순서 맞추기]";
+                slotChoiceTitleText.text = "기억 순서 맞추기";
             }
             if (slotChoiceDescText != null)
             {
-                slotChoiceDescText.text = "위쪽 광장에서 확인한 과거의 기억 3장면을 시간의 흐름(1 -> 2 -> 3) 순서대로 클릭해 배열하세요.";
+                slotChoiceDescText.text = "확인한 과거의 기억 3가지를 시간 순서대로 선택하세요.";
             }
             if (slotChoiceResultText != null)
             {
-                slotChoiceResultText.text = "현재 배열 순서: (아직 선택되지 않음)";
+                slotChoiceResultText.text = "선택한 순서: 없음";
             }
 
             if (stg == 1)
             {
-                CreateOrderItemButton("STEP_2", "기억 B: 가족의 반대로 음악가의 꿈을 접고 평생 목수로 살아가기로 결심한 날");
-                CreateOrderItemButton("STEP_3", "기억 C: 지친 하루 끝에 집 거실 테이블 앞에서 마음속 멜로디를 흥얼거리며 버텨낸 나날");
-                CreateOrderItemButton("STEP_1", "기억 A: 어린 시절 집 거실에서 처음 악기를 만지며 음악을 사랑하게 되었던 설레는 순간");
+                CreateOrderItemButton("STEP_2", "목수의 결심", "가족의 반대로 음악가의 꿈을 접고 평생 목수로 살아가기로 결심한 날");
+                CreateOrderItemButton("STEP_3", "거실의 멜로디", "지친 하루 끝에 집 거실 테이블 앞에서 마음속 멜로디를 흥얼거리며 버텨낸 나날");
+                CreateOrderItemButton("STEP_1", "어린 시절", "어린 시절 집 거실에서 처음 악기를 만지며 음악을 사랑하게 되었던 설레는 순간");
             }
             else if (stg == 2)
             {
-                CreateOrderItemButton("STEP_2", "기억 B: 사소한 오해로 크게 다툰 뒤, 지하철역 승강장에서 서로 등을 돌리고 헤어진 날");
-                CreateOrderItemButton("STEP_3", "기억 C: 화해를 바랐던 친구가 지하철역 승강장 벤치에 남겨둔 진심 어린 용서의 편지");
-                CreateOrderItemButton("STEP_1", "기억 A: 매일 퇴근길 지하철역에서 만나 웃으며 함께 집으로 돌아가던 행복한 시절");
+                CreateOrderItemButton("STEP_2", "다툼과 이별", "사소한 오해로 크게 다툰 뒤 지하철역 승강장에서 서로 등을 돌리고 헤어진 날");
+                CreateOrderItemButton("STEP_3", "남겨진 편지", "화해를 바랐던 친구가 지하철역 승강장 벤치에 남겨둔 진심 어린 용서의 편지");
+                CreateOrderItemButton("STEP_1", "함께한 퇴근길", "매일 퇴근길 지하철역에서 만나 웃으며 함께 집으로 돌아가던 행복한 시절");
             }
             else
             {
-                CreateOrderItemButton("STEP_2", "기억 B: 고통을 피하기 위해 스스로를 기억 수리점에 가두고 타인의 기억만 고쳐온 시간");
-                CreateOrderItemButton("STEP_3", "기억 C: 손님들의 기억을 복원하며 마침내 자신의 진짜 과거와 마주할 용기를 얻은 순간");
-                CreateOrderItemButton("STEP_1", "기억 A: 소중한 사람과의 갑작스러운 이별과 거대한 기억의 사고를 겪었던 결정적 날");
+                CreateOrderItemButton("STEP_2", "수리점의 시간", "고통을 피하기 위해 스스로를 기억 수리점에 가두고 타인의 기억만 고쳐온 시간");
+                CreateOrderItemButton("STEP_3", "마주할 용기", "손님들의 기억을 복원하며 마침내 자신의 진짜 과거와 마주할 용기를 얻은 순간");
+                CreateOrderItemButton("STEP_1", "이별의 날", "소중한 사람과의 갑작스러운 이별과 거대한 기억의 사고를 겪었던 날");
             }
 
-            CreateActionButton(slotChoiceButtonContainer, "↺ 순서 다시 선택하기 (초기화)", () =>
+            CreateActionButton(slotChoiceButtonContainer, "순서 다시 선택", () =>
             {
                 submittedOrderList.Clear();
+                submittedOrderLabels.Clear();
                 if (slotChoiceResultText != null)
                 {
-                    slotChoiceResultText.text = "배열이 초기화되었습니다. 시간 순서대로 다시 클릭하세요.";
+                    slotChoiceResultText.text = "선택이 초기화되었습니다. 시간 순서대로 다시 골라 보세요.";
                 }
             }, new Color(0.32f, 0.34f, 0.42f, 0.95f));
 
-            CreateActionButton(slotChoiceButtonContainer, "✔ 1단계: 기억 순서 정답 검증하기", () =>
+            CreateActionButton(slotChoiceButtonContainer, "정답 확인", () =>
             {
                 List<string> correctOrder = new List<string> { "STEP_1", "STEP_2", "STEP_3" };
                 bool ok = PuzzleManager.Instance != null &&
@@ -1026,23 +1066,24 @@ namespace FragmentRPG
                 }
                 else if (slotChoiceResultText != null)
                 {
-                    slotChoiceResultText.text = "<color=#FF6666>✕ 시간 순서가 맞지 않습니다! (기억 A -> 기억 B -> 기억 C 순서로 배열해 보세요)</color>";
+                    slotChoiceResultText.text = "<color=#FF6666>시간 순서가 맞지 않습니다. 다시 선택해 보세요.</color>";
                 }
             }, new Color(0.18f, 0.55f, 0.36f, 1f));
 
-            CreateActionButton(slotChoiceButtonContainer, "✕ 닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
+            CreateActionButton(slotChoiceButtonContainer, "닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
         }
 
-        private void CreateOrderItemButton(string itemId, string label)
+        private void CreateOrderItemButton(string itemId, string shortLabel, string label)
         {
-            CreateActionButton(slotChoiceButtonContainer, $"＋ {label}", () =>
+            CreateActionButton(slotChoiceButtonContainer, label, () =>
             {
                 if (!submittedOrderList.Contains(itemId))
                 {
                     submittedOrderList.Add(itemId);
+                    submittedOrderLabels.Add(shortLabel);
                     if (slotChoiceResultText != null)
                     {
-                        slotChoiceResultText.text = $"현재 배열 순서 ({submittedOrderList.Count}/3): " + string.Join(" → ", submittedOrderList);
+                        slotChoiceResultText.text = $"선택한 순서 ({submittedOrderList.Count}/3): " + string.Join(" > ", submittedOrderLabels);
                     }
                 }
             }, new Color(0.20f, 0.36f, 0.56f, 0.95f));
@@ -1056,35 +1097,35 @@ namespace FragmentRPG
 
             if (slotChoiceTitleText != null)
             {
-                slotChoiceTitleText.text = $"★ 1단계 성공! → [Ep.{stg} 최종 수리 2/2단계 — ② 잘못된 기억(모순) 찾기]";
+                slotChoiceTitleText.text = "잘못된 기억 찾기";
             }
             if (slotChoiceDescText != null)
             {
-                slotChoiceDescText.text = "의뢰인이 수리점에서 말했던 진술 중, 방금 확인한 과거의 진실과 모순되는 '잘못된 기억'을 지목하세요!";
+                slotChoiceDescText.text = "의뢰인이 했던 말 중 과거의 기억과 맞지 않는 문장을 선택하세요.";
             }
             if (slotChoiceResultText != null)
             {
-                slotChoiceResultText.text = "<color=#55FF88>✔ 기억 시간 순서 배열 완료!</color> 아래 진술 중 잘못된 기억(모순)을 선택하세요.";
+                slotChoiceResultText.text = "<color=#55FF88>기억 순서를 맞췄습니다.</color> 잘못된 기억을 선택해 주세요.";
             }
 
             string stmtTrue = stg == 1
-                ? "진술 ①: \"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 평생 목수로 살아왔네.\""
+                ? "\"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 평생 목수로 살아왔네.\""
                 : stg == 2
-                    ? "진술 ①: \"매일 퇴근길 지하철역에서 친구와 만나 웃으며 함께 집에 돌아가곤 했어요.\""
-                    : "진술 ①: \"나는 타인의 부서진 기억을 고치며 이 기억 수리점을 운영해 왔어.\"";
+                    ? "\"매일 퇴근길 지하철역에서 친구와 만나 웃으며 함께 집에 돌아가곤 했어요.\""
+                    : "\"나는 타인의 부서진 기억을 고치며 이 기억 수리점을 운영해 왔어.\"";
 
             string stmtFalse = stg == 1
-                ? "진술 ②: \"음악을 포기한 뒤로 그 노래는 내 삶에서 아무 의미 없이 완전히 사라져 버렸어.\""
+                ? "\"음악을 포기한 뒤로 그 노래는 내 삶에서 아무 의미 없이 완전히 사라져 버렸어.\""
                 : stg == 2
-                    ? "진술 ②: \"친구는 끝까지 나를 원망하며 떠났으니, 이 기억은 아예 지워버려야만 해요.\""
-                    : "진술 ②: \"나는 과거도 상처도 없는, 그저 타인의 기억을 구경하는 관찰자일 뿐이야.\"";
+                    ? "\"친구는 끝까지 나를 원망하며 떠났으니 이 기억은 아예 지워버려야만 해요.\""
+                    : "\"나는 과거도 상처도 없는 그저 타인의 기억을 구경하는 관찰자일 뿐이야.\"";
 
             CreateActionButton(slotChoiceButtonContainer, stmtTrue, () =>
             {
                 selectedStatementId = "STMT_TRUE";
                 if (slotChoiceResultText != null)
                 {
-                    slotChoiceResultText.text = "선택한 진술: 진술 ① — 이 진술이 과거의 기억과 모순될까요?";
+                    slotChoiceResultText.text = "첫 번째 문장을 선택했습니다.";
                 }
             }, new Color(0.22f, 0.32f, 0.48f, 0.95f));
 
@@ -1093,11 +1134,11 @@ namespace FragmentRPG
                 selectedStatementId = "STMT_CONTRADICTION";
                 if (slotChoiceResultText != null)
                 {
-                    slotChoiceResultText.text = "선택한 진술: 진술 ② (과거의 기억 C와 정면으로 모순되는 거짓 기억!)";
+                    slotChoiceResultText.text = "두 번째 문장을 선택했습니다.";
                 }
             }, new Color(0.22f, 0.32f, 0.48f, 0.95f));
 
-            CreateActionButton(slotChoiceButtonContainer, "✔ 2단계: 잘못된 기억(모순) 정답 검증 및 기억 수리 완료!", () =>
+            CreateActionButton(slotChoiceButtonContainer, "정답 확인", () =>
             {
                 bool ok = PuzzleManager.Instance != null &&
                           PuzzleManager.Instance.VerifyContradictionSpotting(
@@ -1114,47 +1155,46 @@ namespace FragmentRPG
                 }
                 else if (slotChoiceResultText != null)
                 {
-                    slotChoiceResultText.text = "<color=#FF6666>✕ 선택한 진술은 모순이 아닙니다! 과거의 기억과 충돌하는 '진술 ②'를 지목해 보세요.</color>";
+                    slotChoiceResultText.text = "<color=#FF6666>이 문장은 과거의 기억과 일치합니다. 다른 문장을 선택해 보세요.</color>";
                 }
             }, new Color(0.18f, 0.55f, 0.36f, 1f));
 
-            CreateActionButton(slotChoiceButtonContainer, "✕ 닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
+            CreateActionButton(slotChoiceButtonContainer, "닫기", CloseSlotChoicePanel, new Color(0.45f, 0.25f, 0.25f, 1f));
         }
 
         private void BuildEpisodeCompletedStageUI(int stg)
         {
             ClearContainer(slotChoiceButtonContainer);
 
-            string epName = stg == 1 ? "Ep.1 빛바래지 않는 멜로디 (노신부)" : (stg == 2 ? "Ep.2 지우고 싶었던 후회 (중년 여성)" : "Ep.3 기억 수리공의 방 (주인공)");
             if (slotChoiceTitleText != null)
             {
-                slotChoiceTitleText.text = $"★★★ {epName} — 모든 기억 수리 완료! ★★★";
+                slotChoiceTitleText.text = "기억 수리 완료";
             }
             if (slotChoiceDescText != null)
             {
-                slotChoiceDescText.text = "③ 배경 공간 복원 -> ① 기억 시간 순서 맞추기 -> ② 잘못된 기억(모순) 찾기를 모두 해결했습니다!";
+                slotChoiceDescText.text = "흩어졌던 과거의 기억을 모두 바로잡았습니다.";
             }
             if (slotChoiceResultText != null)
             {
-                slotChoiceResultText.text = "<color=#55FF88>이제 '기억 수리점 대공방'으로 돌아가 의뢰인에게 수리 결과를 전하거나 다음 스테이지로 이동하세요!</color>";
+                slotChoiceResultText.text = "<color=#55FF88>수리점으로 돌아가거나 공간을 더 둘러볼 수 있습니다.</color>";
             }
 
             if (stg == 3)
             {
-                CreateActionButton(slotChoiceButtonContainer, "★ 최종 엔딩 크레딧 보기", () =>
+                CreateActionButton(slotChoiceButtonContainer, "엔딩 보기", () =>
                 {
                     CloseSlotChoicePanel();
                     ShowEndingCredits();
                 }, new Color(0.52f, 0.32f, 0.68f, 1f));
             }
 
-            CreateActionButton(slotChoiceButtonContainer, "★ 기억 수리점 공방으로 귀환하기", () =>
+            CreateActionButton(slotChoiceButtonContainer, "수리점으로 돌아가기", () =>
             {
                 CloseSlotChoicePanel();
                 EnterRepairShop();
             }, new Color(0.20f, 0.58f, 0.40f, 1f));
 
-            CreateActionButton(slotChoiceButtonContainer, "✕ 창 닫고 완성된 맵 더 둘러보기", CloseSlotChoicePanel, new Color(0.35f, 0.38f, 0.48f, 1f));
+            CreateActionButton(slotChoiceButtonContainer, "닫기", CloseSlotChoicePanel, new Color(0.35f, 0.38f, 0.48f, 1f));
         }
 
         private void HandleEpisodeFullyRepaired()
