@@ -446,8 +446,8 @@ namespace FragmentRPG
                 dialogPanel.SetActive(true);
                 if (inShop)
                 {
-                    dialogSpeakerText.text = "[기억 수리점 공방]";
-                    dialogBodyText.text = "기억 수리점에 손님들이 찾아왔습니다!\n• 왼쪽: 노신부(빛바래지 않는 멜로디)  |  중앙: 중년 여성(지우고 싶었던 후회)  |  오른쪽: 기억 수리공의 방";
+                    dialogSpeakerText.text = "기억 수리점";
+                    dialogBodyText.text = "오늘도 기억을 고치려는 손님들이 찾아왔습니다.\n손님들과 대화하거나 작업대 위의 물건을 눌러 기억 속으로 들어가 보세요.";
                 }
                 else if (inStg1)
                 {
@@ -575,38 +575,41 @@ namespace FragmentRPG
                     ? StorySaveManager.Instance.CurrentSaveData.collectedClueIds
                     : new List<string>();
 
-                string prefix = $"EP{stg}_FRAG_";
-                bool has1 = clues.Contains(prefix + "01");
-                bool has2 = clues.Contains(prefix + "02");
-                bool has3 = clues.Contains(prefix + "03");
-
-                System.Text.StringBuilder sb = new System.Text.StringBuilder();
-                sb.AppendLine(inShop ? "<b>[위치: 기억 수리점 대공방]</b>" : $"<b>[위치: {stageTitle}]</b>");
-                sb.AppendLine();
-                sb.AppendLine($"<b>[Ep.{stg} 기억조각 인벤토리]</b>");
-                sb.AppendLine(has1 ? "<color=#FFE066>■ 기억조각 1 (보유)</color>" : "<color=#778899>□ 기억조각 1 (미획득)</color>");
-                sb.AppendLine(has2 ? "<color=#66FF99>■ 기억조각 2 (보유)</color>" : "<color=#778899>□ 기억조각 2 (미획득)</color>");
-                sb.AppendLine(has3 ? "<color=#FF88EE>■ 기억조각 3 (보유)</color>" : "<color=#778899>□ 기억조각 3 (미획득)</color>");
-                sb.AppendLine();
-                sb.AppendLine($"<b>[Ep.{stg} 3대 퍼즐 진행도]</b>");
-                sb.AppendLine(mapDone
-                    ? $"<color=#55FF88>✔ ③ 배경 공간 복원 ({filled}/{total})</color>"
-                    : $"<color=#FFD166>▶ ③ 배경 공간 복원 ({filled}/{total})</color>");
-                sb.AppendLine(orderDone
-                    ? "<color=#55FF88>✔ ① 기억 순서 맞추기</color>"
-                    : "<color=#AABBCC>□ ① 기억 순서 맞추기</color>");
-                sb.AppendLine(contradictionDone
-                    ? "<color=#55FF88>✔ ② 잘못된 기억 찾기</color>"
-                    : "<color=#AABBCC>□ ② 잘못된 기억 찾기</color>");
-
-                sb.AppendLine();
-                sb.AppendLine("<b>[전체 에피소드 클리어 현황]</b>");
                 bool c1 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(1);
                 bool c2 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(2);
                 bool c3 = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(3);
-                sb.AppendLine(c1 ? "<color=#55FF88>★ Ep.1 노신부(멜로디) 완료</color>" : "• Ep.1 노신부 (진행중)");
-                sb.AppendLine(c2 ? "<color=#55FF88>★ Ep.2 중년 여성(후회) 완료</color>" : "• Ep.2 중년 여성 (진행중)");
-                sb.AppendLine(c3 ? "<color=#55FF88>★ Ep.3 기억 수리공 완료</color>" : "• Ep.3 기억 수리공 (진행중)");
+
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                if (inShop)
+                {
+                    sb.AppendLine("<b><color=#F2D488>기억 수리점</color></b>");
+                    sb.AppendLine("<color=#7A6448>──────────</color>");
+                    sb.AppendLine("<b>의뢰 현황</b>");
+                    sb.AppendLine(c1 ? "<color=#66E699>완료</color>  Ep.1 노신부" : "<color=#C4B8A4>진행</color>  Ep.1 노신부");
+                    sb.AppendLine(c2 ? "<color=#66E699>완료</color>  Ep.2 중년 여성" : "<color=#C4B8A4>진행</color>  Ep.2 중년 여성");
+                    sb.AppendLine(c3 ? "<color=#66E699>완료</color>  Ep.3 기억 수리공" : "<color=#C4B8A4>진행</color>  Ep.3 기억 수리공");
+                }
+                else
+                {
+                    string prefix = $"EP{stg}_FRAG_";
+                    bool has1 = clues.Contains(prefix + "01");
+                    bool has2 = clues.Contains(prefix + "02");
+                    bool has3 = clues.Contains(prefix + "03");
+                    string pieceName = stg == 1 ? "악보조각" : "기억조각";
+                    string step1Name = stg == 1 ? $"악보 복원 ({filled}/{total})" : $"배경 복원 ({filled}/{total})";
+
+                    sb.AppendLine($"<b><color=#F2D488>{stageTitle}</color></b>");
+                    sb.AppendLine("<color=#7A6448>──────────</color>");
+                    sb.AppendLine("<b>보유 조각</b>");
+                    sb.AppendLine(has1 ? $"<color=#FFE066>{pieceName} 1  보유</color>" : $"<color=#887E74>{pieceName} 1  미발견</color>");
+                    sb.AppendLine(has2 ? $"<color=#88EEAA>{pieceName} 2  보유</color>" : $"<color=#887E74>{pieceName} 2  미발견</color>");
+                    sb.AppendLine(has3 ? $"<color=#F0A8EE>{pieceName} 3  보유</color>" : $"<color=#887E74>{pieceName} 3  미발견</color>");
+                    sb.AppendLine();
+                    sb.AppendLine("<b>진행 단계</b>");
+                    sb.AppendLine(mapDone ? $"<color=#66E699>완료</color>  {step1Name}" : $"<color=#F2D488>진행</color>  {step1Name}");
+                    sb.AppendLine(orderDone ? "<color=#66E699>완료</color>  기억 순서 맞추기" : "<color=#887E74>대기</color>  기억 순서 맞추기");
+                    sb.AppendLine(contradictionDone ? "<color=#66E699>완료</color>  잘못된 기억 찾기" : "<color=#887E74>대기</color>  잘못된 기억 찾기");
+                }
 
                 inventoryStatusText.text = sb.ToString();
             }
@@ -1232,6 +1235,13 @@ namespace FragmentRPG
 
             Image img = btnObj.AddComponent<Image>();
             img.color = bgColor;
+            Sprite btnSpr = Resources.Load<Sprite>("GeneratedSprites/Spr_UI_Button");
+            if (btnSpr != null)
+            {
+                img.sprite = btnSpr;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 0.6f;
+            }
 
             Button btn = btnObj.AddComponent<Button>();
             btn.targetGraphic = img;
@@ -1256,7 +1266,10 @@ namespace FragmentRPG
             txt.text = text;
             txt.fontSize = 14;
             txt.alignment = TextAnchor.MiddleCenter;
-            txt.color = Color.white;
+            txt.color = new Color(0.98f, 0.96f, 0.92f, 1f);
+            Shadow sh = txtObj.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            sh.effectDistance = new Vector2(1f, -1f);
         }
     }
 }

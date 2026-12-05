@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_Ep1SheetMusicModal_v19";
+        private const string AutoBuildKey = "FragmentRPG_AntiqueUI_v20";
 
         static Editor_RoomBuilder()
         {
@@ -955,35 +955,51 @@ namespace FragmentRPG.EditorTools
             scaler.referenceResolution = new Vector2(1280f, 720f);
             canvasObj.AddComponent<GraphicRaycaster>();
 
-            // 상단 바 (거점 + Ep.1 + Ep.2 + Ep.3 + 리셋 버튼)
-            GameObject topBar = CreateUIPanel(canvasObj.transform, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero, new Color(0.06f, 0.08f, 0.13f, 0.95f));
-            Text headerTitleText = CreateUIText(topBar.transform, "HeaderTitleText", "[거점: 기억 수리점 대공방]", defaultFont, 13, TextAnchor.MiddleLeft, Color.white, new Vector2(0f, 0f), new Vector2(0.53f, 1f), new Vector2(14f, 0f), Vector2.zero);
+            Sprite uiFrameSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_UI_FrameDark.png");
+            Sprite uiButtonSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_UI_Button.png");
+            Sprite titleBgSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/Spr_UI_TitleBg.png");
 
-            CreateTopNavButton(topBar.transform, "Btn_Shop", "거점: 수리점", defaultFont, new Vector2(0.54f, 0.15f), new Vector2(0.625f, 0.85f), new Color(0.42f, 0.28f, 0.16f, 1f), uiMgr.EnterRepairShop);
-            CreateTopNavButton(topBar.transform, "Btn_Ep1", "Ep.1 멜로디", defaultFont, new Vector2(0.63f, 0.15f), new Vector2(0.715f, 0.85f), new Color(0.56f, 0.36f, 0.20f, 1f), uiMgr.EnterStage1);
-            CreateTopNavButton(topBar.transform, "Btn_Ep2", "Ep.2 후회", defaultFont, new Vector2(0.72f, 0.15f), new Vector2(0.805f, 0.85f), new Color(0.20f, 0.38f, 0.56f, 1f), uiMgr.EnterStage2);
-            CreateTopNavButton(topBar.transform, "Btn_Ep3", "Ep.3 수리공", defaultFont, new Vector2(0.81f, 0.15f), new Vector2(0.895f, 0.85f), new Color(0.38f, 0.24f, 0.54f, 1f), uiMgr.EnterStage3);
-            CreateTopNavButton(topBar.transform, "Btn_Reset", "전체 리셋", defaultFont, new Vector2(0.905f, 0.15f), new Vector2(0.988f, 0.85f), new Color(0.55f, 0.24f, 0.24f, 1f), uiMgr.ResetPuzzleMap);
+            // 1. 상단 바 (엔틱 다크 우드 + 골드 하단 라인 + 통일감 있는 베벨 버튼)
+            GameObject topBar = CreateUIPanel(canvasObj.transform, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -44f), Vector2.zero, new Color(0.10f, 0.08f, 0.09f, 0.96f));
+            CreateUIPanel(topBar.transform, "TopBarGoldTrim", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 2f), new Color(0.76f, 0.60f, 0.34f, 0.95f));
+            Text headerTitleText = CreateUIText(topBar.transform, "HeaderTitleText", "기억 수리점 공방", defaultFont, 13, TextAnchor.MiddleLeft, new Color(0.96f, 0.92f, 0.84f, 1f), new Vector2(0f, 0f), new Vector2(0.56f, 1f), new Vector2(16f, 2f), Vector2.zero);
+            AddTextShadow(headerTitleText);
 
-            // 좌측 인벤토리 및 에피소드 체크리스트 패널
-            GameObject leftPanel = CreateUIPanel(canvasObj.transform, "InventoryPanel", new Vector2(0f, 0.24f), new Vector2(0.20f, 0.91f), new Vector2(10f, 0f), Vector2.zero, new Color(0.07f, 0.10f, 0.17f, 0.88f));
-            Text inventoryText = CreateUIText(leftPanel.transform, "InventoryStatusText", "[진행 현황]", defaultFont, 12, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, new Vector2(10f, 10f), new Vector2(-10f, -10f));
+            CreateStyledButton(topBar.transform, "Btn_Shop", "수리점", defaultFont, 12, uiButtonSprite, new Vector2(0.575f, 0.16f), new Vector2(0.652f, 0.84f), new Color(0.42f, 0.30f, 0.20f, 1f), uiMgr.EnterRepairShop);
+            CreateStyledButton(topBar.transform, "Btn_Ep1", "Ep.1", defaultFont, 12, uiButtonSprite, new Vector2(0.660f, 0.16f), new Vector2(0.735f, 0.84f), new Color(0.52f, 0.35f, 0.20f, 1f), uiMgr.EnterStage1);
+            CreateStyledButton(topBar.transform, "Btn_Ep2", "Ep.2", defaultFont, 12, uiButtonSprite, new Vector2(0.743f, 0.16f), new Vector2(0.818f, 0.84f), new Color(0.24f, 0.36f, 0.48f, 1f), uiMgr.EnterStage2);
+            CreateStyledButton(topBar.transform, "Btn_Ep3", "Ep.3", defaultFont, 12, uiButtonSprite, new Vector2(0.826f, 0.16f), new Vector2(0.901f, 0.84f), new Color(0.36f, 0.26f, 0.46f, 1f), uiMgr.EnterStage3);
+            CreateStyledButton(topBar.transform, "Btn_Reset", "초기화", defaultFont, 12, uiButtonSprite, new Vector2(0.912f, 0.16f), new Vector2(0.988f, 0.84f), new Color(0.48f, 0.22f, 0.22f, 1f), uiMgr.ResetPuzzleMap);
 
-            // 하단 상호작용 프롬프트
-            GameObject promptBar = CreateUIPanel(canvasObj.transform, "PromptBar", new Vector2(0.22f, 0.015f), new Vector2(0.98f, 0.07f), Vector2.zero, Vector2.zero, new Color(0.07f, 0.09f, 0.14f, 0.90f));
-            Text promptText = CreateUIText(promptBar.transform, "PromptText", "상호작용 안내", defaultFont, 14, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.35f, 1f), Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f));
+            // 2. 좌측 상태/진행 카드 (컴팩트 RPG 골드 프레임 — 맵 시야 방해 최소화)
+            GameObject leftPanel = CreateFramedPanel(canvasObj.transform, "InventoryPanel", uiFrameSprite, new Vector2(0.012f, 0.56f), new Vector2(0.195f, 0.915f), Vector2.zero, Vector2.zero);
+            Text inventoryText = CreateUIText(leftPanel.transform, "InventoryStatusText", "진행 현황", defaultFont, 12, TextAnchor.UpperLeft, new Color(0.95f, 0.92f, 0.86f, 1f), Vector2.zero, Vector2.one, new Vector2(14f, 12f), new Vector2(-14f, -12f));
+            inventoryText.lineSpacing = 1.15f;
+            AddTextShadow(inventoryText);
 
-            // 하단 대화창
-            GameObject dialogPanel = CreateUIPanel(canvasObj.transform, "DialogPanel", new Vector2(0.22f, 0.08f), new Vector2(0.98f, 0.22f), Vector2.zero, Vector2.zero, new Color(0.10f, 0.13f, 0.22f, 0.95f));
-            Text dialogSpeakerText = CreateUIText(dialogPanel.transform, "DialogSpeakerText", "알림", defaultFont, 15, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f, 1f), new Vector2(0f, 0.64f), new Vector2(1f, 1f), new Vector2(14f, 0f), new Vector2(-14f, -2f));
-            Text dialogBodyText = CreateUIText(dialogPanel.transform, "DialogBodyText", "내용", defaultFont, 14, TextAnchor.UpperLeft, Color.white, new Vector2(0f, 0f), new Vector2(1f, 0.64f), new Vector2(14f, 4f), new Vector2(-14f, -2f));
+            // 3. 하단 상호작용 안내바 (중앙 슬림 플로팅 프레임)
+            GameObject promptBar = CreateFramedPanel(canvasObj.transform, "PromptBar", uiFrameSprite, new Vector2(0.30f, 0.018f), new Vector2(0.70f, 0.074f), Vector2.zero, Vector2.zero);
+            Text promptText = CreateUIText(promptBar.transform, "PromptText", "상호작용 안내", defaultFont, 13, TextAnchor.MiddleCenter, new Color(0.98f, 0.88f, 0.54f, 1f), Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-14f, 0f));
+            AddTextShadow(promptText);
+
+            // 4. 하단 RPG 대화창 (중앙 정렬 골드 프레임 + 화자 구분선)
+            GameObject dialogPanel = CreateFramedPanel(canvasObj.transform, "DialogPanel", uiFrameSprite, new Vector2(0.15f, 0.088f), new Vector2(0.85f, 0.242f), Vector2.zero, Vector2.zero);
+            Text dialogSpeakerText = CreateUIText(dialogPanel.transform, "DialogSpeakerText", "기억 수리점", defaultFont, 15, TextAnchor.MiddleLeft, new Color(0.96f, 0.82f, 0.44f, 1f), new Vector2(0f, 0.66f), new Vector2(1f, 0.96f), new Vector2(20f, 0f), new Vector2(-20f, -2f));
+            dialogSpeakerText.fontStyle = FontStyle.Bold;
+            AddTextShadow(dialogSpeakerText);
+            CreateUIPanel(dialogPanel.transform, "DialogDivider", new Vector2(0.025f, 0.64f), new Vector2(0.975f, 0.64f), Vector2.zero, new Vector2(0f, 1.5f), new Color(0.72f, 0.56f, 0.32f, 0.45f));
+            Text dialogBodyText = CreateUIText(dialogPanel.transform, "DialogBodyText", "내용", defaultFont, 14, TextAnchor.UpperLeft, new Color(0.96f, 0.94f, 0.90f, 1f), new Vector2(0f, 0.06f), new Vector2(1f, 0.60f), new Vector2(20f, 2f), new Vector2(-20f, -2f));
+            dialogBodyText.lineSpacing = 1.2f;
+            AddTextShadow(dialogBodyText);
             dialogPanel.SetActive(false);
 
-            // 중앙 퍼즐 모달 창
-            GameObject slotChoicePanel = CreateUIPanel(canvasObj.transform, "SlotChoicePanel", new Vector2(0.25f, 0.24f), new Vector2(0.96f, 0.89f), Vector2.zero, Vector2.zero, new Color(0.09f, 0.12f, 0.20f, 0.98f));
-            Text choiceTitle = CreateUIText(slotChoicePanel.transform, "ChoiceTitleText", "퍼즐 제목", defaultFont, 17, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.35f, 1f), new Vector2(0f, 0.85f), new Vector2(1f, 0.98f), new Vector2(16f, 0f), new Vector2(-16f, 0f));
-            Text choiceDesc = CreateUIText(slotChoicePanel.transform, "ChoiceDescText", "퍼즐 설명", defaultFont, 13, TextAnchor.MiddleCenter, new Color(0.85f, 0.9f, 1f, 1f), new Vector2(0f, 0.72f), new Vector2(1f, 0.85f), new Vector2(16f, 0f), new Vector2(-16f, 0f));
-            Text choiceResult = CreateUIText(slotChoicePanel.transform, "ChoiceResultText", "퍼즐 상태", defaultFont, 14, TextAnchor.MiddleCenter, Color.cyan, new Vector2(0f, 0.59f), new Vector2(1f, 0.72f), new Vector2(16f, 0f), new Vector2(-16f, 0f));
+            // 중앙 퍼즐 모달 창 (동일한 골드 프레임 테마 적용)
+            GameObject slotChoicePanel = CreateFramedPanel(canvasObj.transform, "SlotChoicePanel", uiFrameSprite, new Vector2(0.24f, 0.24f), new Vector2(0.94f, 0.89f), Vector2.zero, Vector2.zero);
+            Text choiceTitle = CreateUIText(slotChoicePanel.transform, "ChoiceTitleText", "퍼즐 제목", defaultFont, 17, TextAnchor.MiddleCenter, new Color(0.98f, 0.86f, 0.46f, 1f), new Vector2(0f, 0.85f), new Vector2(1f, 0.97f), new Vector2(20f, 0f), new Vector2(-20f, 0f));
+            choiceTitle.fontStyle = FontStyle.Bold;
+            AddTextShadow(choiceTitle);
+            Text choiceDesc = CreateUIText(slotChoicePanel.transform, "ChoiceDescText", "퍼즐 설명", defaultFont, 13, TextAnchor.MiddleCenter, new Color(0.92f, 0.90f, 0.86f, 1f), new Vector2(0f, 0.72f), new Vector2(1f, 0.85f), new Vector2(20f, 0f), new Vector2(-20f, 0f));
+            Text choiceResult = CreateUIText(slotChoicePanel.transform, "ChoiceResultText", "퍼즐 상태", defaultFont, 14, TextAnchor.MiddleCenter, new Color(0.65f, 0.92f, 0.96f, 1f), new Vector2(0f, 0.59f), new Vector2(1f, 0.72f), new Vector2(20f, 0f), new Vector2(-20f, 0f));
 
             GameObject btnContainer = new GameObject("ChoiceButtonContainer");
             btnContainer.transform.SetParent(slotChoicePanel.transform, false);
@@ -1024,29 +1040,66 @@ namespace FragmentRPG.EditorTools
             );
 
             // =================================================================
-            // 감성 메인 타이틀 화면 (TitleScreenPanel)
+            // 5. 시작 화면 UI (픽셀아트 공방 배경 + 엔틱 골드 타이틀 카드)
             // =================================================================
-            GameObject titlePanel = CreateUIPanel(canvasObj.transform, "TitleScreenPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.06f, 0.11f, 0.96f));
-            CreateUIText(titlePanel.transform, "TitleLogo", "FRAGMENT RPG", defaultFont, 54, TextAnchor.MiddleCenter, new Color(1.0f, 0.88f, 0.48f, 1f), new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.84f), Vector2.zero, Vector2.zero);
-            CreateUIText(titlePanel.transform, "TitleSub", "— 기억을 수리하는 공방 —\nTeam Re:Call  |  Capstone Design Project", defaultFont, 19, TextAnchor.MiddleCenter, new Color(0.82f, 0.88f, 0.98f, 1f), new Vector2(0.15f, 0.48f), new Vector2(0.85f, 0.64f), Vector2.zero, Vector2.zero);
+            GameObject titlePanel = CreateUIPanel(canvasObj.transform, "TitleScreenPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.white);
+            Image titleBgImg = titlePanel.GetComponent<Image>();
+            if (titleBgSprite != null)
+            {
+                titleBgImg.sprite = titleBgSprite;
+                titleBgImg.preserveAspect = false;
+            }
+            else
+            {
+                titleBgImg.color = new Color(0.08f, 0.06f, 0.08f, 1f);
+            }
 
-            CreateTopNavButton(titlePanel.transform, "Btn_StartNewGame", "▶  새로 시작하기", defaultFont, new Vector2(0.36f, 0.34f), new Vector2(0.64f, 0.43f), new Color(0.22f, 0.48f, 0.38f, 1f), uiMgr.StartNewGameFromTitle);
-            CreateTopNavButton(titlePanel.transform, "Btn_ContinueGame", "↺  이어하기 (저장 불러오기)", defaultFont, new Vector2(0.36f, 0.23f), new Vector2(0.64f, 0.31f), new Color(0.22f, 0.34f, 0.54f, 1f), uiMgr.ContinueGameFromTitle);
+            GameObject titleCard = CreateFramedPanel(titlePanel.transform, "TitleCard", uiFrameSprite, new Vector2(0.28f, 0.52f), new Vector2(0.72f, 0.80f), Vector2.zero, Vector2.zero);
+            Text logoTxt = CreateUIText(titleCard.transform, "TitleLogo", "FRAGMENT", defaultFont, 54, TextAnchor.MiddleCenter, new Color(0.98f, 0.86f, 0.52f, 1f), new Vector2(0.05f, 0.42f), new Vector2(0.95f, 0.90f), Vector2.zero, Vector2.zero);
+            logoTxt.fontStyle = FontStyle.Bold;
+            AddTextShadow(logoTxt, new Vector2(2f, -2f));
 
-            CreateUIText(titlePanel.transform, "TitleControls", "조작법:  이동 [WASD / 방향키]   |   상호작용 [E / Space]   |   퍼즐 선택 [마우스 클릭]", defaultFont, 14, TextAnchor.MiddleCenter, new Color(0.68f, 0.75f, 0.88f, 0.9f), new Vector2(0.1f, 0.08f), new Vector2(0.9f, 0.16f), Vector2.zero, Vector2.zero);
+            CreateUIPanel(titleCard.transform, "TitleDivider", new Vector2(0.22f, 0.40f), new Vector2(0.78f, 0.40f), Vector2.zero, new Vector2(0f, 1.5f), new Color(0.84f, 0.68f, 0.38f, 0.75f));
+
+            Text subTxt = CreateUIText(titleCard.transform, "TitleSub", "기억을 수리하는 공방", defaultFont, 18, TextAnchor.MiddleCenter, new Color(0.94f, 0.88f, 0.76f, 1f), new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.38f), Vector2.zero, Vector2.zero);
+            AddTextShadow(subTxt);
+
+            CreateStyledButton(titlePanel.transform, "Btn_StartNewGame", "새로 시작하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.35f), new Vector2(0.62f, 0.44f), new Color(0.20f, 0.44f, 0.34f, 1f), uiMgr.StartNewGameFromTitle);
+            CreateStyledButton(titlePanel.transform, "Btn_ContinueGame", "이어하기", defaultFont, 16, uiButtonSprite, new Vector2(0.38f, 0.23f), new Vector2(0.62f, 0.32f), new Color(0.22f, 0.32f, 0.48f, 1f), uiMgr.ContinueGameFromTitle);
+
+            GameObject ctrlPill = CreateFramedPanel(titlePanel.transform, "TitleControlsBar", uiFrameSprite, new Vector2(0.26f, 0.06f), new Vector2(0.74f, 0.13f), Vector2.zero, Vector2.zero);
+            Text ctrlTxt = CreateUIText(ctrlPill.transform, "TitleControls", "이동  WASD / 방향키     상호작용  E / Space / 클릭", defaultFont, 13, TextAnchor.MiddleCenter, new Color(0.88f, 0.82f, 0.72f, 1f), Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-12f, 0f));
+            AddTextShadow(ctrlTxt);
             titlePanel.SetActive(true);
 
             // =================================================================
             // 최종 엔딩 크레딧 화면 (EndingCreditsPanel)
             // =================================================================
-            GameObject endingPanel = CreateUIPanel(canvasObj.transform, "EndingCreditsPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.10f, 0.97f));
-            CreateUIText(endingPanel.transform, "EndingTitle", "★  FRAGMENT RPG — FIN  ★", defaultFont, 40, TextAnchor.MiddleCenter, new Color(1.0f, 0.88f, 0.48f, 1f), new Vector2(0.1f, 0.72f), new Vector2(0.9f, 0.88f), Vector2.zero, Vector2.zero);
-            CreateUIText(endingPanel.transform, "EndingMessage",
-                "노신부의 빛바래지 않는 멜로디,\n중년 여성의 슬픔을 안고 나아가는 용기,\n그리고 마침내 자신의 진짜 과거와 마주한 기억 수리공.\n\n상처를 회복한 주인공은 비로소 진짜 기억 수리점의 주인이 되어,\n오늘도 새로운 손님을 맞이할 준비를 합니다.\n\n— Team Re:Call (Capstone Design) —",
-                defaultFont, 18, TextAnchor.MiddleCenter, new Color(0.92f, 0.94f, 1.0f, 1f), new Vector2(0.12f, 0.30f), new Vector2(0.88f, 0.70f), Vector2.zero, Vector2.zero);
+            GameObject endingPanel = CreateUIPanel(canvasObj.transform, "EndingCreditsPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.white);
+            Image endBgImg = endingPanel.GetComponent<Image>();
+            if (titleBgSprite != null)
+            {
+                endBgImg.sprite = titleBgSprite;
+                endBgImg.preserveAspect = false;
+            }
+            else
+            {
+                endBgImg.color = new Color(0.06f, 0.05f, 0.08f, 1f);
+            }
 
-            CreateTopNavButton(endingPanel.transform, "Btn_EndingToShop", "공방으로 돌아가기", defaultFont, new Vector2(0.28f, 0.14f), new Vector2(0.48f, 0.22f), new Color(0.22f, 0.48f, 0.38f, 1f), uiMgr.CloseEndingToShop);
-            CreateTopNavButton(endingPanel.transform, "Btn_EndingToTitle", "타이틀 화면으로", defaultFont, new Vector2(0.52f, 0.14f), new Vector2(0.72f, 0.22f), new Color(0.32f, 0.36f, 0.50f, 1f), uiMgr.ShowTitleScreen);
+            GameObject endCard = CreateFramedPanel(endingPanel.transform, "EndingCard", uiFrameSprite, new Vector2(0.18f, 0.26f), new Vector2(0.82f, 0.82f), Vector2.zero, Vector2.zero);
+            Text endTitle = CreateUIText(endCard.transform, "EndingTitle", "FRAGMENT", defaultFont, 38, TextAnchor.MiddleCenter, new Color(0.98f, 0.86f, 0.52f, 1f), new Vector2(0.08f, 0.74f), new Vector2(0.92f, 0.94f), Vector2.zero, Vector2.zero);
+            endTitle.fontStyle = FontStyle.Bold;
+            AddTextShadow(endTitle, new Vector2(2f, -2f));
+
+            Text endMsg = CreateUIText(endCard.transform, "EndingMessage",
+                "노신부의 빛바래지 않는 멜로디\n중년 여성의 슬픔을 안고 나아가는 용기\n그리고 마침내 자신의 과거와 마주한 기억 수리공\n\n상처를 회복한 주인공은 진짜 기억 수리점의 주인이 되어\n오늘도 새로운 손님을 맞이합니다.",
+                defaultFont, 16, TextAnchor.MiddleCenter, new Color(0.95f, 0.92f, 0.86f, 1f), new Vector2(0.08f, 0.10f), new Vector2(0.92f, 0.72f), Vector2.zero, Vector2.zero);
+            endMsg.lineSpacing = 1.25f;
+            AddTextShadow(endMsg);
+
+            CreateStyledButton(endingPanel.transform, "Btn_EndingToShop", "수리점으로 돌아가기", defaultFont, 15, uiButtonSprite, new Vector2(0.28f, 0.12f), new Vector2(0.48f, 0.20f), new Color(0.20f, 0.44f, 0.34f, 1f), uiMgr.CloseEndingToShop);
+            CreateStyledButton(endingPanel.transform, "Btn_EndingToTitle", "타이틀 화면으로", defaultFont, 15, uiButtonSprite, new Vector2(0.52f, 0.12f), new Vector2(0.72f, 0.20f), new Color(0.28f, 0.32f, 0.46f, 1f), uiMgr.ShowTitleScreen);
             endingPanel.SetActive(false);
 
             // =================================================================
@@ -1060,13 +1113,53 @@ namespace FragmentRPG.EditorTools
             uiMgr.BindTitleEndingAndFade(titlePanel, endingPanel, fadeImg);
         }
 
-        private static void CreateTopNavButton(Transform parent, string name, string label, Font font, Vector2 anchorMin, Vector2 anchorMax, Color bgColor, UnityEngine.Events.UnityAction action)
+        private static GameObject CreateFramedPanel(Transform parent, string name, Sprite frameSprite, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            GameObject panel = CreateUIPanel(parent, name, anchorMin, anchorMax, offsetMin, offsetMax, frameSprite != null ? Color.white : new Color(0.11f, 0.09f, 0.10f, 0.94f));
+            Image img = panel.GetComponent<Image>();
+            if (frameSprite != null)
+            {
+                img.sprite = frameSprite;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 0.5f;
+            }
+            return panel;
+        }
+
+        private static void CreateStyledButton(Transform parent, string name, string label, Font font, int fontSize, Sprite buttonSprite, Vector2 anchorMin, Vector2 anchorMax, Color bgColor, UnityEngine.Events.UnityAction action)
         {
             GameObject btnObj = CreateUIPanel(parent, name, anchorMin, anchorMax, Vector2.zero, Vector2.zero, bgColor);
+            Image img = btnObj.GetComponent<Image>();
+            if (buttonSprite != null)
+            {
+                img.sprite = buttonSprite;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 0.6f;
+            }
             Button btn = btnObj.AddComponent<Button>();
-            btn.targetGraphic = btnObj.GetComponent<Image>();
+            btn.targetGraphic = img;
+            ColorBlock cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.12f, 1.08f, 1.0f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.80f, 0.76f, 1f);
+            btn.colors = cb;
             UnityEditor.Events.UnityEventTools.AddPersistentListener(btn.onClick, action);
-            CreateUIText(btnObj.transform, "Text", label, font, 12, TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Text txt = CreateUIText(btnObj.transform, "Text", label, font, fontSize, TextAnchor.MiddleCenter, new Color(0.98f, 0.96f, 0.92f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            txt.fontStyle = FontStyle.Bold;
+            AddTextShadow(txt);
+        }
+
+        private static void AddTextShadow(Text txt, Vector2? effectDistance = null)
+        {
+            if (txt == null) return;
+            Shadow sh = txt.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            sh.effectDistance = effectDistance ?? new Vector2(1f, -1f);
+        }
+
+        private static void CreateTopNavButton(Transform parent, string name, string label, Font font, Vector2 anchorMin, Vector2 anchorMax, Color bgColor, UnityEngine.Events.UnityAction action)
+        {
+            CreateStyledButton(parent, name, label, font, 12, null, anchorMin, anchorMax, bgColor, action);
         }
 
         private static GameObject CreateUIPanel(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color color)
@@ -1166,6 +1259,9 @@ namespace FragmentRPG.EditorTools
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Tree.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_StreetLamp.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Square.png", 64f, FilterMode.Bilinear);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_UI_FrameDark.png", 100f, FilterMode.Point, 1024, new Vector4(8f, 8f, 8f, 8f));
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_UI_Button.png", 100f, FilterMode.Point, 1024, new Vector4(6f, 6f, 6f, 6f));
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_UI_TitleBg.png", 100f, FilterMode.Point, 1024);
         }
 
         /// <summary>
@@ -2359,7 +2455,7 @@ namespace FragmentRPG.EditorTools
             Object.DestroyImmediate(tex);
         }
 
-        private static void ConfigureSpriteImporter(string path, float ppu, FilterMode filterMode, int maxTexSize = 1024)
+        private static void ConfigureSpriteImporter(string path, float ppu, FilterMode filterMode, int maxTexSize = 1024, Vector4? border = null)
         {
             TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer != null)
@@ -2393,6 +2489,11 @@ namespace FragmentRPG.EditorTools
                 if (importer.textureCompression != TextureImporterCompression.Uncompressed)
                 {
                     importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    changed = true;
+                }
+                if (border.HasValue && importer.spriteBorder != border.Value)
+                {
+                    importer.spriteBorder = border.Value;
                     changed = true;
                 }
                 if (changed)
