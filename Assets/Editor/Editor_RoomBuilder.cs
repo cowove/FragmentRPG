@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_TitleEndingSoundFade_v15";
+        private const string AutoBuildKey = "FragmentRPG_UnifiedStoryAndMaps_v16";
 
         static Editor_RoomBuilder()
         {
@@ -268,11 +268,11 @@ namespace FragmentRPG.EditorTools
                 {
                     "\"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 포기하고 평생 목수로 살아왔네.\"",
                     "\"최근 들어 내가 젊은 날 가장 아꼈던 악보의 멜로디가 전혀 기억나질 않아... 그 노래는 내 삶에서 완전히 사라져 버린 걸까?\"",
-                    "\"옆 작업대의 [낡은 악보]를 통해 내 목공방 기억 속으로 들어가 그 멜로디를 다시 찾아주게.\""
+                    "\"옆 작업대의 [낡은 악보]를 통해 내 집 거실 기억 속으로 들어가 그 멜로디를 다시 찾아주게.\""
                 },
                 new string[]
                 {
-                    "\"아... 바로 이 멜로디야! 어린 시절 내가 처음 음악을 사랑하게 되었던 그 순간이 떠올랐네!\"",
+                    "\"아... 바로 이 멜로디야! 어린 시절 집 거실에서 처음 음악을 사랑하게 되었던 그 순간이 떠올랐네!\"",
                     "\"비록 직업으로 삼진 못했지만, 이 노래가 평생 목수로 살아온 내 삶을 지탱해 준 원동력이었어. 따뜻한 위로를 주어서 고맙네.\""
                 }
             );
@@ -282,13 +282,13 @@ namespace FragmentRPG.EditorTools
                 "Portal_Stage1_Melody",
                 new Vector3(-2.3f, 0.7f, 0f),
                 "PORTAL_STAGE_1",
-                "낡은 악보 (Ep.1 목공방 입장)",
+                "낡은 악보 (Ep.1 집 거실 입장)",
                 FragmentUIManager.SpaceStage1,
                 new Color(1.0f, 0.88f, 0.35f, 1.0f),
                 portalSprite
             );
 
-            // [중앙 의뢰 구역] Ep.2 두 번째 손님: 중년 여성 (지우고 싶었던 후회)
+            // [중앙 의뢰 구역] Ep.2 두 번째 손님: 중년 여성 (지우고 싶었던 후회 — 지하철)
             CreateShopClientNPC(
                 shopRoot.transform,
                 "NPC_Client_Woman",
@@ -299,13 +299,13 @@ namespace FragmentRPG.EditorTools
                 charSprite,
                 new string[]
                 {
-                    "\"과거 친구와 사소한 오해로 다툰 뒤, 끝내 화해하지 못한 채 친구가 사고로 세상을 떠났어요.\"",
+                    "\"과거 친구와 사소한 오해로 다툰 뒤, 지하철역에서 등을 돌린 채 끝내 화해하지 못하고 친구가 세상을 떠났어요.\"",
                     "\"친구는 끝까지 나를 원망하며 떠났을 거예요... 평생 죄책감에 시달리느니 이 기억을 아예 지워버리고 싶어요.\"",
-                    "\"옆 작업대의 [찢어진 편지]를 통해 비 내리는 골목과 그 카페의 기억 속으로 들어가 주세요.\""
+                    "\"옆 작업대의 [찢어진 편지]를 통해 마지막으로 헤어졌던 지하철역 기억 속으로 들어가 주세요.\""
                 },
                 new string[]
                 {
-                    "\"친구가 카페에 남긴 진심 어린 용서의 편지... 나를 원망한 게 아니었군요.\"",
+                    "\"친구가 지하철역 벤치에 남긴 진심 어린 용서의 편지... 나를 원망한 게 아니었군요.\"",
                     "\"이제 아픔을 지우는 대신 슬픔을 안고 앞으로 나아가는 법을 배워볼게요. 마음의 짐을 덜어주셔서 정말 감사합니다.\""
                 }
             );
@@ -315,7 +315,7 @@ namespace FragmentRPG.EditorTools
                 "Portal_Stage2_Regret",
                 new Vector3(2.1f, 0.7f, 0f),
                 "PORTAL_STAGE_2",
-                "찢어진 편지 (Ep.2 비 내리는 카페 입장)",
+                "찢어진 편지 (Ep.2 지하철역 입장)",
                 FragmentUIManager.SpaceStage2,
                 new Color(0.75f, 0.55f, 1.0f, 1.0f),
                 portalSprite
@@ -709,11 +709,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step1",
                     new Vector3(-3.4f, 3.0f, 0f),
                     "EP2_MEM_1",
-                    "과거 기억 A [단골 카페의 추억]",
+                    "과거 기억 A [퇴근길 지하철의 추억]",
                     "DLG_EP2_M1",
                     new string[]
                     {
-                        "[과거의 기억 A] 비 오는 날이면 아기자기한 단골 카페 창가에 앉아 친구와 함께 웃으며 시간을 보내던 행복한 시절입니다."
+                        "[과거의 기억 A] 매일 퇴근길 지하철역 승강장에서 만나 웃으며 함께 집으로 돌아가던 행복한 시절입니다."
                     },
                     new Color(1.0f, 0.82f, 0.45f, 0.95f),
                     charSprite
@@ -724,11 +724,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step2",
                     new Vector3(5.8f, 3.0f, 0f),
                     "EP2_MEM_2",
-                    "과거 기억 B [빗속 골목길의 다툼]",
+                    "과거 기억 B [승강장에서의 다툼]",
                     "DLG_EP2_M2",
                     new string[]
                     {
-                        "[과거의 기억 B] 사소한 오해로 크게 말다툼을 하고, 비 내리는 골목길에서 서로 등을 돌린 채 헤어졌던 날입니다."
+                        "[과거의 기억 B] 사소한 오해로 크게 말다툼을 하고, 지하철역 승강장에서 서로 등을 돌린 채 헤어졌던 날입니다."
                     },
                     new Color(0.75f, 0.65f, 1.0f, 0.95f),
                     charSprite
@@ -739,11 +739,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step3",
                     new Vector3(-0.8f, 2.5f, 0f),
                     "EP2_MEM_3",
-                    "과거 기억 C [친구의 용서 편지]",
+                    "과거 기억 C [벤치 위 용서의 편지]",
                     "DLG_EP2_M3",
                     new string[]
                     {
-                        "[과거의 기억 C] 화해하고 싶었던 친구가 단골 카페 테이블에 몰래 남겨둔 '진심 어린 용서의 편지'가 발견되었습니다!"
+                        "[과거의 기억 C] 화해하고 싶었던 친구가 지하철역 승강장 벤치에 몰래 남겨둔 '진심 어린 용서의 편지'가 발견되었습니다!"
                     },
                     new Color(0.55f, 0.95f, 1.0f, 0.95f),
                     charSprite

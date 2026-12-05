@@ -407,23 +407,23 @@ namespace FragmentRPG
                 dialogPanel.SetActive(true);
                 if (inShop)
                 {
-                    dialogSpeakerText.text = "[거점: 기억 수리점 공방]";
-                    dialogBodyText.text = "기억 수리점에 손님들이 찾아왔습니다!\n• 왼쪽: Ep.1 노신부(빛바래지 않는 멜로디)  |  중앙: Ep.2 중년 여성(지우고 싶었던 후회)  |  오른쪽: Ep.3 기억 수리공의 방";
+                    dialogSpeakerText.text = "[기억 수리점 공방]";
+                    dialogBodyText.text = "기억 수리점에 손님들이 찾아왔습니다!\n• 왼쪽: 노신부(빛바래지 않는 멜로디)  |  중앙: 중년 여성(지우고 싶었던 후회)  |  오른쪽: 기억 수리공의 방";
                 }
                 else if (inStg1)
                 {
-                    dialogSpeakerText.text = "[Ep.1 빛바래지 않는 멜로디 — 노신부의 낡은 목공방]";
-                    dialogBodyText.text = "악보가 나뒹구는 낡은 목공방에서 흩어진 [음표·도구 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogSpeakerText.text = "[빛바래지 않는 멜로디 — 노신부의 집 거실]";
+                    dialogBodyText.text = "악보가 놓여 있는 노신부의 집 거실에서 흩어진 [음표·기억 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg2)
                 {
-                    dialogSpeakerText.text = "[Ep.2 지우고 싶었던 후회 — 비 내리는 골목과 카페]";
-                    dialogBodyText.text = "비 내리는 골목과 추억의 카페에서 [찢어진 편지 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 친구의 진심 어린 용서가 담긴 과거의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogSpeakerText.text = "[Ep.2 지우고 싶었던 후회 — 지하철]";
+                    dialogBodyText.text = "친구와 마지막으로 헤어졌던 지하철역 승강장에서 [찢어진 편지 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 친구가 승강장 벤치에 남긴 진심 어린 용서의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg3)
                 {
                     dialogSpeakerText.text = "[Ep.3 기억 수리공의 방 — 초현실적 무의식의 공간]";
-                    dialogBodyText.text = "모든 에피소드의 파편이 떠다니는 무의식의 공간입니다! [기억 파편 1, 2, 3]을 모아 비어진 배경 3곳을 복원하고,\n과거 기억 수리점을 열게 된 결정적 사건의 진실을 마주하세요.";
+                    dialogBodyText.text = "노신부의 집 거실과 지하철역이 어우러진 무의식의 공간입니다! [기억 파편 1, 2, 3]을 모아 비어진 배경 3곳을 복원하고,\n과거 기억 수리점을 열게 된 결정적 사건의 진실을 마주하세요.";
                 }
             }
 
@@ -655,8 +655,8 @@ namespace FragmentRPG
                 : new List<string>();
 
             string prefix = $"EP{stg}_FRAG_";
-            string desc1 = stg == 1 ? "첫 소절 음표 조각" : (stg == 2 ? "찢어진 편지 첫 조각" : "빛바랜 음표·목공 파편");
-            string desc2 = stg == 1 ? "목공 대패와 도구 조각" : (stg == 2 ? "단골 카페 영수증 조각" : "빗방울 맺힌 편지 파편");
+            string desc1 = stg == 1 ? "첫 소절 음표 조각" : (stg == 2 ? "찢어진 편지 첫 조각" : "거실의 음표 기억 파편");
+            string desc2 = stg == 1 ? "거실 테이블 악보 조각" : (stg == 2 ? "지하철 승차권 조각" : "지하철의 편지 기억 파편");
             string desc3 = stg == 1 ? "마지막 화음 음표 조각" : (stg == 2 ? "용서의 편지 마지막 조각" : "수리점 열쇠·가족 사진 파편");
 
             CreateFragmentOptionButton(prefix + "01", $"기억조각 1 ({desc1})", collected.Contains(prefix + "01"));
@@ -770,14 +770,14 @@ namespace FragmentRPG
             if (stg == 1)
             {
                 CreateOrderItemButton("STEP_2", "기억 B: 가족의 반대로 음악가의 꿈을 접고 평생 목수로 살아가기로 결심한 날");
-                CreateOrderItemButton("STEP_3", "기억 C: 목공방에서 일하는 평생 동안 마음속으로 흥얼거리며 삶을 버티게 해 준 멜로디");
-                CreateOrderItemButton("STEP_1", "기억 A: 어린 시절 처음 악기를 만지며 음악을 진심으로 사랑하게 되었던 설레는 순간");
+                CreateOrderItemButton("STEP_3", "기억 C: 지친 하루 끝에 집 거실 테이블 앞에서 마음속 멜로디를 흥얼거리며 버텨낸 나날");
+                CreateOrderItemButton("STEP_1", "기억 A: 어린 시절 집 거실에서 처음 악기를 만지며 음악을 사랑하게 되었던 설레는 순간");
             }
             else if (stg == 2)
             {
-                CreateOrderItemButton("STEP_2", "기억 B: 사소한 오해로 크게 다툰 뒤, 비 내리는 골목길에서 서로 등을 돌렸던 날");
-                CreateOrderItemButton("STEP_3", "기억 C: 화해를 바랐던 친구가 단골 카페 테이블에 몰래 남겨둔 진심 어린 용서의 편지");
-                CreateOrderItemButton("STEP_1", "기억 A: 비 오는 날 아기자기한 단골 카페 창가에서 두 사람이 웃으며 함께 보낸 시절");
+                CreateOrderItemButton("STEP_2", "기억 B: 사소한 오해로 크게 다툰 뒤, 지하철역 승강장에서 서로 등을 돌리고 헤어진 날");
+                CreateOrderItemButton("STEP_3", "기억 C: 화해를 바랐던 친구가 지하철역 승강장 벤치에 남겨둔 진심 어린 용서의 편지");
+                CreateOrderItemButton("STEP_1", "기억 A: 매일 퇴근길 지하철역에서 만나 웃으며 함께 집으로 돌아가던 행복한 시절");
             }
             else
             {
@@ -852,7 +852,7 @@ namespace FragmentRPG
             string stmtTrue = stg == 1
                 ? "진술 ①: \"젊은 시절 음악가를 꿈꿨지만 가족의 반대로 평생 목수로 살아왔네.\""
                 : stg == 2
-                    ? "진술 ①: \"비 오는 날이면 친구와 함께 단골 카페 창가에서 자주 시간을 보냈어요.\""
+                    ? "진술 ①: \"매일 퇴근길 지하철역에서 친구와 만나 웃으며 함께 집에 돌아가곤 했어요.\""
                     : "진술 ①: \"나는 타인의 부서진 기억을 고치며 이 기억 수리점을 운영해 왔어.\"";
 
             string stmtFalse = stg == 1
