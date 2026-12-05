@@ -255,14 +255,11 @@ namespace FragmentRPG
         }
 
         /// <summary>
-        /// 각 스테이지(1번맵 집 거실, 2번맵 지하철역, 3번맵 기억 속 공간)의
-        /// 비어진 배경 퍼즐 칸 3개를 맵 전체 후보 좌표 중 랜덤으로 3곳 선택해 배치합니다.
+        /// 중앙 대형 퍼즐 보드(Ep.1 악보 / Ep.2 편지 / Ep.3 기억 석판) 위의 3개 빈칸 위치를 유지합니다.
         /// </summary>
         public void RandomizeAllStageBlankSlots()
         {
-            RandomizeBlankSlotsInStage(stage1Root);
-            RandomizeBlankSlotsInStage(stage2Root);
-            RandomizeBlankSlotsInStage(stage3Root);
+            // 대형 보드(악보·편지·석판)의 1/2/3 마디 위에 정확히 정렬되도록 에디터 배치 좌표를 그대로 유지합니다.
         }
 
         private void RandomizeBlankSlotsInStage(GameObject stageRoot)
@@ -413,17 +410,17 @@ namespace FragmentRPG
                 else if (inStg1)
                 {
                     dialogSpeakerText.text = "[빛바래지 않는 멜로디 — 노신부의 집 거실]";
-                    dialogBodyText.text = "악보가 놓여 있는 노신부의 집 거실에서 흩어진 [음표·기억 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogBodyText.text = "거실 곳곳에서 [음표 조각 1, 2, 3]을 모아, 거실 중앙에 펼쳐진 대형 악보의 가려진 [빈 악보 1, 2, 3]을 완성하세요!\n악보가 완성되면 노신부가 처음 음악을 사랑했던 과거의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg2)
                 {
                     dialogSpeakerText.text = "[Ep.2 지우고 싶었던 후회 — 지하철]";
-                    dialogBodyText.text = "친구와 마지막으로 헤어졌던 지하철역 승강장에서 [찢어진 편지 조각 1, 2, 3]을 모아, 랜덤으로 비어 있는 배경 3곳을 복원하세요!\n배경이 복원되면 친구가 승강장 벤치에 남긴 진심 어린 용서의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogBodyText.text = "승강장 곳곳에서 [찢어진 편지 조각 1, 2, 3]을 모아, 중앙의 대형 편지지 [빈 편지 1, 2, 3]을 완성하세요!\n편지가 완성되면 친구가 남긴 진심 어린 용서의 기억과 최종 퍼즐 제단이 열립니다.";
                 }
                 else if (inStg3)
                 {
                     dialogSpeakerText.text = "[Ep.3 기억 수리공의 방 — 초현실적 무의식의 공간]";
-                    dialogBodyText.text = "노신부의 집 거실과 지하철역이 어우러진 무의식의 공간입니다! [기억 파편 1, 2, 3]을 모아 비어진 배경 3곳을 복원하고,\n과거 기억 수리점을 열게 된 결정적 사건의 진실을 마주하세요.";
+                    dialogBodyText.text = "무의식 공간 곳곳에서 [기억 파편 1, 2, 3]을 모아, 중앙의 대형 기억 석판 [빈 기억 1, 2, 3]을 완성하세요!\n석판이 완성되면 과거 기억 수리점을 열게 된 결정적 사건의 진실이 열립니다.";
                 }
             }
 

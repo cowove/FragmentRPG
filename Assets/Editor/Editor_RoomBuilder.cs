@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_CustomNpcAndItemIcons_v17";
+        private const string AutoBuildKey = "FragmentRPG_CenterpiecePuzzleBoards_v18";
 
         static Editor_RoomBuilder()
         {
@@ -440,22 +440,37 @@ namespace FragmentRPG.EditorTools
             CreateInvisibleWall(envRoot.transform, "Bound_Left", new Vector3(-7.4f, 0f, 0f), new Vector2(0.5f, 12.0f));
             CreateInvisibleWall(envRoot.transform, "Bound_Right", new Vector3(9.8f, 0f, 0f), new Vector2(0.5f, 12.0f));
 
-            // 6. 맵 전체 랜덤 위치에 배치되는 비어진 배경 퍼즐 슬롯 3곳 (실행 시 FragmentUIManager가 맵 전체에서 랜덤 3곳으로 재배치)
+            // 6. 맵 중앙에 펼쳐진 대형 퍼즐 보드 (Ep.1 대형 악보 / Ep.2 대형 편지지 / Ep.3 대형 기억 석판) 및 가려진 3개 빈칸!
+            string boardPath = stageNum == 1 ? $"{SpriteFolder}/Spr_Board_MusicSheet.png" :
+                               stageNum == 2 ? $"{SpriteFolder}/Spr_Board_Letter.png" :
+                                               $"{SpriteFolder}/Spr_Board_MemoryTablet.png";
+            Sprite boardSprite = AssetDatabase.LoadAssetAtPath<Sprite>(boardPath);
+            if (boardSprite != null)
+            {
+                GameObject boardObj = new GameObject("CenterPuzzleBoard");
+                boardObj.transform.SetParent(stageRoot.transform, false);
+                boardObj.transform.position = new Vector3(1.2f, 0.25f, 0f);
+                SpriteRenderer bSr = boardObj.AddComponent<SpriteRenderer>();
+                bSr.sprite = boardSprite;
+                bSr.sortingOrder = -6;
+                FitSpriteToWorldSize(boardObj.transform, boardSprite, 9.0f, 2.6f);
+            }
+
             GameObject slotsRoot = new GameObject("BackgroundPuzzleSlots");
             slotsRoot.transform.SetParent(stageRoot.transform, false);
 
             string prefix = $"EP{stageNum}_";
-            string s1Name = stageNum == 1 ? "거실 빈 배경 1" : (stageNum == 2 ? "지하철역 빈 배경 1" : "기억 공간 빈 배경 1");
-            string s2Name = stageNum == 1 ? "거실 빈 배경 2" : (stageNum == 2 ? "지하철역 빈 배경 2" : "기억 공간 빈 배경 2");
-            string s3Name = stageNum == 1 ? "거실 빈 배경 3" : (stageNum == 2 ? "지하철역 빈 배경 3" : "기억 공간 빈 배경 3");
+            string s1Name = stageNum == 1 ? "빈 악보 1" : (stageNum == 2 ? "빈 편지 1" : "빈 기억 1");
+            string s2Name = stageNum == 1 ? "빈 악보 2" : (stageNum == 2 ? "빈 편지 2" : "빈 기억 2");
+            string s3Name = stageNum == 1 ? "빈 악보 3" : (stageNum == 2 ? "빈 편지 3" : "빈 기억 3");
 
             CreateRichBlankSlot(
                 slotsRoot.transform,
                 "BlankSlot_01",
-                new Vector3(-4.2f, 2.8f, 0f),
+                new Vector3(-1.65f, 0.25f, 0f),
                 prefix + "SLOT_01",
                 s1Name,
-                "[빈 배경 1]",
+                $"[{s1Name}]",
                 prefix + "FRAG_01",
                 voidSlotSprite,
                 restoredLeftSprite,
@@ -465,10 +480,10 @@ namespace FragmentRPG.EditorTools
             CreateRichBlankSlot(
                 slotsRoot.transform,
                 "BlankSlot_02",
-                new Vector3(1.2f, 0.4f, 0f),
+                new Vector3(1.2f, 0.25f, 0f),
                 prefix + "SLOT_02",
                 s2Name,
-                "[빈 배경 2]",
+                $"[{s2Name}]",
                 prefix + "FRAG_02",
                 voidSlotSprite,
                 restoredCenterSprite,
@@ -478,10 +493,10 @@ namespace FragmentRPG.EditorTools
             CreateRichBlankSlot(
                 slotsRoot.transform,
                 "BlankSlot_03",
-                new Vector3(6.4f, 2.8f, 0f),
+                new Vector3(4.05f, 0.25f, 0f),
                 prefix + "SLOT_03",
                 s3Name,
-                "[빈 배경 3]",
+                $"[{s3Name}]",
                 prefix + "FRAG_03",
                 voidSlotSprite,
                 restoredRightSprite,
@@ -1152,6 +1167,9 @@ namespace FragmentRPG.EditorTools
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Left.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Center.png", 48f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_Restored_Right.png", 48f, FilterMode.Point);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Board_MusicSheet.png", 40f, FilterMode.Point, 1024);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Board_Letter.png", 40f, FilterMode.Point, 1024);
+            ConfigureSpriteImporter($"{SpriteFolder}/Spr_Board_MemoryTablet.png", 40f, FilterMode.Point, 1024);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_OldPriest.png", 64f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_Woman.png", 64f, FilterMode.Point);
             ConfigureSpriteImporter($"{SpriteFolder}/Spr_NPC_InnerVoice.png", 64f, FilterMode.Point);
