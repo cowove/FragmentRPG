@@ -28,6 +28,7 @@ namespace FragmentRPG
 
         private AudioClip bgmShop;
         private AudioClip bgmEp1;
+        private AudioClip bgmEp1Restored;
         private AudioClip bgmEp2;
         private AudioClip bgmEp3;
 
@@ -99,8 +100,9 @@ namespace FragmentRPG
 
             if (spaceId == FragmentUIManager.SpaceStage1)
             {
-                key = "BGM_Ep1";
-                targetClip = bgmEp1;
+                bool ep1Done = PuzzleManager.Instance != null && PuzzleManager.Instance.IsStageFullyRepaired(1);
+                key = ep1Done ? "BGM_Ep1_Restored" : "BGM_Ep1";
+                targetClip = ep1Done ? bgmEp1Restored : bgmEp1;
             }
             else if (spaceId == FragmentUIManager.SpaceStage2)
             {
@@ -113,6 +115,16 @@ namespace FragmentRPG
                 targetClip = bgmEp3;
             }
 
+            PlayBgmClip(key, targetClip);
+        }
+
+        public void PlayEp1RestoredMelodyBgm()
+        {
+            PlayBgmClip("BGM_Ep1_Restored", bgmEp1Restored);
+        }
+
+        private void PlayBgmClip(string key, AudioClip targetClip)
+        {
             if (currentBgmKey == key && bgmSource != null && bgmSource.isPlaying)
             {
                 return;
@@ -174,6 +186,7 @@ namespace FragmentRPG
             // 외부 커스텀 음원(Resources/BGM/BGM_Shop 등)이 있으면 우선 사용, 없으면 따뜻한 오르골/피아노 루프 자동 합성
             bgmShop = Resources.Load<AudioClip>("BGM/BGM_Shop") ?? CreateShopWaltzBgm();
             bgmEp1 = Resources.Load<AudioClip>("BGM/BGM_Ep1") ?? CreateEp1MelodyBgm();
+            bgmEp1Restored = Resources.Load<AudioClip>("BGM/BGM_Ep1_Restored") ?? CreateEp1RestoredMelodyBgm();
             bgmEp2 = Resources.Load<AudioClip>("BGM/BGM_Ep2") ?? CreateEp2SubwayBgm();
             bgmEp3 = Resources.Load<AudioClip>("BGM/BGM_Ep3") ?? CreateEp3MemoryRoomBgm();
         }
@@ -299,6 +312,71 @@ namespace FragmentRPG
             }
 
             return FinalizeLoopClip("BGM_Ep1_Melody", buf);
+        }
+
+        /// <summary>
+        /// Ep.1 기억 수리 완료 후: 노신부가 과거에 작곡했던 밝고 따뜻한 C장조 완성 멜로디 (Cmaj7 - G/B - Am7 - Fmaj7 - G)
+        /// </summary>
+        private AudioClip CreateEp1RestoredMelodyBgm()
+        {
+            float step = 0.36f;
+            int totalSteps = 32; // 8마디 x 4박
+            int totalSamples = Mathf.RoundToInt(SampleRate * step * totalSteps);
+            float[] buf = new float[totalSamples];
+
+            float[][] chords = new float[][]
+            {
+                new float[] { 130.81f, 261.63f, 329.63f, 392.00f }, // Cmaj7
+                new float[] { 123.47f, 246.94f, 293.66f, 392.00f }, // G/B
+                new float[] { 110.00f, 220.00f, 261.63f, 329.63f }, // Am7
+                new float[] { 174.61f, 220.00f, 261.63f, 392.00f }  // Fadd9 -> G
+            };
+
+            // 밝고 희망차게 피어오르는 완성된 주선율 + 상성부 화음
+            float[] leadMelody = new float[]
+            {
+                523.25f, 659.25f, 783.99f, 0f,    1046.50f, 987.77f, 783.99f, 659.25f,
+                783.99f, 0f,      880.00f, 783.99f, 659.25f, 587.33f, 523.25f, 0f,
+                523.25f, 659.25f, 783.99f, 880.00f, 1046.50f, 0f,     880.00f, 783.99f,
+                659.25f, 783.99f, 880.00f, 987.77f, 1046.50f, 0f,     783.99f, 0f
+            };
+
+            float[] harmonyMelody = new float[]
+            {
+                329.63f, 0f, 523.25f, 0f, 659.25f, 0f, 523.25f, 0f,
+                493.88f, 0f, 587.33f, 0f, 493.88f, 0f, 392.00f, 0f,
+                329.63f, 0f, 523.25f, 0f, 659.25f, 0f, 523.25f, 0f,
+                349.23f, 0f, 523.25f, 0f, 587.33f, 0f, 493.88f, 0f
+            };
+
+            for (int c = 0; c < 4; c++)
+            {
+                int baseStep = c * 8;
+                AddWarmPad(buf, baseStep * step, 8 * step, chords[c][0], 0.10f);
+                AddWarmPad(buf, baseStep * step, 8 * step, chords[c][1], 0.065f);
+                AddWarmPad(buf, baseStep * step, 8 * step, chords[c][2], 0.05f);
+
+                for (int b = 0; b < 8; b++)
+                {
+                    int s = baseStep + b;
+                    float f = chords[c][1 + (b % 3)];
+                    AddFeltPianoNote(buf, s * step, 1.5f, f, (b % 4 == 0) ? 0.14f : 0.09f);
+                }
+            }
+
+            for (int i = 0; i < totalSteps; i++)
+            {
+                if (leadMelody[i] > 0f)
+                {
+                    AddMusicBoxNote(buf, i * step, 1.8f, leadMelody[i], 0.19f);
+                }
+                if (harmonyMelody[i] > 0f)
+                {
+                    AddFeltPianoNote(buf, i * step, 1.6f, harmonyMelody[i], 0.10f);
+                }
+            }
+
+            return FinalizeLoopClip("BGM_Ep1_RestoredMelody", buf);
         }
 
         /// <summary>

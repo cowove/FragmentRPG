@@ -1183,17 +1183,24 @@ namespace FragmentRPG
         {
             ClearContainer(slotChoiceButtonContainer);
 
+            if (stg == 1 && SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlayEp1RestoredMelodyBgm();
+            }
+
             if (slotChoiceTitleText != null)
             {
                 slotChoiceTitleText.text = "기억 수리 완료";
             }
             if (slotChoiceDescText != null)
             {
-                slotChoiceDescText.text = "흩어졌던 과거의 기억을 모두 바로잡았습니다.";
+                slotChoiceDescText.text = stg == 1
+                    ? "노신부가 과거에 만들었던 빛바래지 않는 멜로디가 다시 울려 퍼집니다."
+                    : "흩어졌던 과거의 기억을 모두 바로잡았습니다.";
             }
             if (slotChoiceResultText != null)
             {
-                slotChoiceResultText.text = "<color=#55FF88>수리점으로 돌아가거나 공간을 더 둘러볼 수 있습니다.</color>";
+                slotChoiceResultText.text = "<color=#55FF88>완성된 기억 공간을 둘러보거나 귀환 포털로 수리점에 돌아갈 수 있습니다.</color>";
             }
 
             if (stg == 3)
@@ -1204,12 +1211,6 @@ namespace FragmentRPG
                     ShowEndingCredits();
                 }, new Color(0.52f, 0.32f, 0.68f, 1f));
             }
-
-            CreateActionButton(slotChoiceButtonContainer, "수리점으로 돌아가기", () =>
-            {
-                CloseSlotChoicePanel();
-                EnterRepairShop();
-            }, new Color(0.20f, 0.58f, 0.40f, 1f));
 
             CreateActionButton(slotChoiceButtonContainer, "닫기", CloseSlotChoicePanel, new Color(0.35f, 0.38f, 0.48f, 1f));
         }
