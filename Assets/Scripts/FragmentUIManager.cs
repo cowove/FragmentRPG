@@ -478,6 +478,10 @@ namespace FragmentRPG
 
             RefreshHUD();
             HandleTargetChanged(InteractionManager.Instance != null ? InteractionManager.Instance.CurrentTarget : null);
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlayBGMForSpace(currentSpaceId);
+            }
         }
 
         public void EnterRepairShop()
