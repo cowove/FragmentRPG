@@ -466,13 +466,13 @@ namespace FragmentRPG
                 }
                 else if (inStg2)
                 {
-                    dialogSpeakerText.text = "[Ep.2 지우고 싶었던 후회 — 지하철]";
-                    dialogBodyText.text = "승강장 곳곳에서 [찢어진 편지 조각 1, 2, 3]을 모아, 중앙의 대형 편지지 [빈 편지 1, 2, 3]을 완성하세요!\n편지가 완성되면 친구가 남긴 진심 어린 용서의 기억과 최종 퍼즐 제단이 열립니다.";
+                    dialogSpeakerText.text = "지하철역 승강장";
+                    dialogBodyText.text = "승강장 곳곳에 흩어진 편지 조각 3개를 모아 중앙의 편지를 완성해 보세요.\n편지가 완성되면 친구가 남긴 과거의 기억과 기억 수리 제단이 열립니다.";
                 }
                 else if (inStg3)
                 {
-                    dialogSpeakerText.text = "[Ep.3 기억 수리공의 방 — 초현실적 무의식의 공간]";
-                    dialogBodyText.text = "무의식 공간 곳곳에서 [기억 파편 1, 2, 3]을 모아, 중앙의 대형 기억 석판 [빈 기억 1, 2, 3]을 완성하세요!\n석판이 완성되면 과거 기억 수리점을 열게 된 결정적 사건의 진실이 열립니다.";
+                    dialogSpeakerText.text = "기억 수리공의 방";
+                    dialogBodyText.text = "무의식 공간 곳곳에 흩어진 기억 파편 3개를 모아 중앙의 기억 석판을 완성해 보세요.\n석판이 완성되면 과거의 기억과 기억 수리 제단이 열립니다.";
                 }
             }
 
