@@ -17,7 +17,7 @@ namespace FragmentRPG.EditorTools
     public static class Editor_RoomBuilder
     {
         private const string SpriteFolder = "Assets/Resources/GeneratedSprites";
-        private const string AutoBuildKey = "FragmentRPG_AntiqueUI_v20";
+        private const string AutoBuildKey = "FragmentRPG_PolishLabels_v21";
 
         static Editor_RoomBuilder()
         {
@@ -527,7 +527,7 @@ namespace FragmentRPG.EditorTools
 
                 InteractableObject tsIo = tableSheetObj.AddComponent<InteractableObject>();
                 tsIo.SetupMusicSheetTable("EP1_TABLE_SHEET", "탁자 위 악보");
-                CreateWorldLabel(tableSheetObj.transform, "♪ 탁자 위 악보\n(클릭 / E)", new Vector3(0f, 0.72f, 0f), new Color(1f, 0.92f, 0.45f, 1f), 0.06f);
+                CreateWorldLabel(tableSheetObj.transform, "탁자 위 악보", new Vector3(0f, 0.72f, 0f), new Color(1f, 0.92f, 0.45f, 1f), 0.06f);
 
                 // 거실 곳곳에 흩어진 악보 종이 6장 (매 판 시작 시 랜덤 3장이 진짜 악보 조각 1, 2, 3!)
                 Vector3[] paperSpots = new Vector3[]
@@ -591,7 +591,7 @@ namespace FragmentRPG.EditorTools
                 "Portal_ReturnToShop",
                 new Vector3(7.2f, -4.9f, 0f),
                 $"PORTAL_RETURN_EP{stageNum}",
-                "수리점 귀환 포털 ([E/Space] 대공방 복귀)",
+                "수리점 귀환",
                 FragmentUIManager.SpaceRepairShop,
                 new Color(0.45f, 0.95f, 1.0f, 0.95f),
                 puzzlePieceSprite
@@ -642,7 +642,7 @@ namespace FragmentRPG.EditorTools
             InteractableObject interactable = portalObj.AddComponent<InteractableObject>();
             interactable.SetupSpacePortal(portalId, portalLabel, destinationSpaceId);
 
-            CreateWorldLabel(portalObj.transform, $"◆ {portalLabel}", new Vector3(0f, 0.82f, 0f), tintColor, 0.06f);
+            CreateWorldLabel(portalObj.transform, portalLabel, new Vector3(0f, 0.82f, 0f), tintColor, 0.06f);
         }
 
         private static void CreateEnvironmentProp(Transform parent, string name, Vector3 pos, Sprite sprite, int sortingOrder)
@@ -727,11 +727,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step1",
                     new Vector3(-3.4f, 3.0f, 0f),
                     "EP1_MEM_1",
-                    "과거 기억 A [어린 시절의 설렘]",
+                    "어린 시절의 기억",
                     "DLG_EP1_M1",
                     new string[]
                     {
-                        "[과거의 기억 A] 어린 시절, 처음 악기를 만지며 음악을 진심으로 사랑하게 되었던 설레는 순간입니다."
+                        "어린 시절 처음 악기를 만지며 음악을 진심으로 사랑하게 되었던 설레는 순간입니다."
                     },
                     new Color(1.0f, 0.88f, 0.42f, 0.95f),
                     charSprite
@@ -742,11 +742,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step2",
                     new Vector3(5.8f, 3.0f, 0f),
                     "EP1_MEM_2",
-                    "과거 기억 B [목공방의 결심]",
+                    "목수의 결심",
                     "DLG_EP1_M2",
                     new string[]
                     {
-                        "[과거의 기억 B] 가족의 반대로 음악가의 꿈을 접고, 낡은 목공방 작업대 앞에서 평생 목수로 살아가기로 결심한 날입니다."
+                        "가족의 반대로 음악가의 꿈을 접고 낡은 작업대 앞에서 평생 목수로 살아가기로 결심한 날입니다."
                     },
                     new Color(0.65f, 0.95f, 1.0f, 0.95f),
                     charSprite
@@ -757,11 +757,11 @@ namespace FragmentRPG.EditorTools
                     "Memory_Step3",
                     new Vector3(-0.8f, 2.5f, 0f),
                     "EP1_MEM_3",
-                    "과거 기억 C [빛바래지 않는 멜로디]",
+                    "거실의 멜로디",
                     "DLG_EP1_M3",
                     new string[]
                     {
-                        "[과거의 기억 C] 목수로 살아가는 평생 동안, 노신부는 힘들 때마다 마음속으로 자신의 멜로디를 흥얼거리며 삶을 버텨냈습니다!"
+                        "목수로 살아가는 평생 동안 노신부는 힘들 때마다 마음속으로 자신의 멜로디를 흥얼거리며 삶을 버텨냈습니다."
                     },
                     new Color(1.0f, 0.62f, 0.88f, 0.95f),
                     charSprite
@@ -880,12 +880,12 @@ namespace FragmentRPG.EditorTools
             InteractableObject altarInteract = altarObj.AddComponent<InteractableObject>();
             altarInteract.SetupPuzzleTrigger(
                 $"ALTAR_EP{stageNum}_FINAL",
-                $"Ep.{stageNum} 기억 수리 제단 (① 순서 & ② 모순 퍼즐)",
+                "기억 수리 제단",
                 $"PUZ_EP{stageNum}_ORDER",
                 PuzzleType.ChronologicalOrder
             );
 
-            CreateWorldLabel(altarObj.transform, $"★ [Ep.{stageNum} 기억 수리 제단]\n([E/Space] 최종 수리)", new Vector3(0f, 0.82f, 0f), new Color(0.50f, 1.0f, 0.78f, 1f), 0.062f);
+            CreateWorldLabel(altarObj.transform, "기억 수리 제단", new Vector3(0f, 0.82f, 0f), new Color(0.50f, 1.0f, 0.78f, 1f), 0.062f);
 
             return memoryRoot;
         }
@@ -948,7 +948,7 @@ namespace FragmentRPG.EditorTools
             InteractableObject interactable = npcObj.AddComponent<InteractableObject>();
             interactable.SetupNPC(npcId, npcName, dialogId, lines);
 
-            CreateWorldLabel(npcObj.transform, $"★ {npcName}", new Vector3(0f, 0.75f, 0f), tintColor, 0.06f);
+            CreateWorldLabel(npcObj.transform, npcName, new Vector3(0f, 0.75f, 0f), tintColor, 0.06f);
         }
 
         private static void CreateWorldLabel(Transform parent, string text, Vector3 localOffset, Color color, float worldScale = 0.062f)
